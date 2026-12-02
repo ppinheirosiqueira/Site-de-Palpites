@@ -4,6 +4,7 @@ from json import dumps, loads
 from datetime import datetime, timedelta
 from django.core import serializers
 from django.core.paginator import Paginator
+from django.shortcuts import get_object_or_404
 
 from futebol_manager.utils import partida_to_json, definirVencedor
 from .utils import ranking, rankingClassicacao, check_pontuacao, palpites_campeonato_to_json, cravadas, avgPontos, modaPalpites, medalhasRodadas
@@ -172,27 +173,37 @@ def attGraficoGrupo(request : HttpRequest, idGrupo : int, rod_Ini : int, rod_Fin
 
     return JsonResponse(json_data, safe=False)
 
-def pegarPalpite(request: HttpRequest, idCampeonato:int, idGrupo:int = None) -> JsonResponse:
-
-    palpites = Palpite_Campeonato.objects.filter(edicao_campeonato=idCampeonato).order_by("usuario", "posicao_prevista")
+def pegarPalpite(request: HttpRequest, idCampeonato: int, idGrupo: int = None) -> JsonResponse:
+    
+    palpites = (Palpite_Campeonato.objects.filter(edicao_campeonato=idCampeonato).select_related("usuario", "time").order_by("usuario", "posicao_prevista"))
 
     if idGrupo:
-        palpites = palpites.filter(usuario__in=Grupo.objects.get(id=idGrupo).usuarios.all())
+        grupo = get_object_or_404(Grupo, id=idGrupo)
+        palpites = palpites.filter(usuario__in=grupo.usuarios.all())
 
     palpites_agrupados = {}
+    times_dict = {}
+
     for palpite in palpites:
-        if palpite.usuario.username not in palpites_agrupados:
-            palpites_agrupados[palpite.usuario.username] = []
-        palpites_agrupados[palpite.usuario.username].append(palpite)
-        
-    serialized_times = serializers.serialize('json', Time.objects.all())
+        username = palpite.usuario.username
+        palpites_agrupados.setdefault(username, []).append(palpite)
+
+        time = palpite.time
+        if time.id not in times_dict:
+            times_dict[time.id] = {
+                "Nome": time.Nome,
+                "escudo": str(time.escudo),
+            }
 
     data = {
-        'palpites': [palpites_campeonato_to_json(palpites_agrupados,palpite) for palpite in palpites_agrupados],
-        'times': serialized_times,
+        "palpites": [
+            palpites_campeonato_to_json(palpites_agrupados, username)
+            for username in palpites_agrupados
+        ],
+        "times": times_dict,
     }
 
-    return JsonResponse(data, safe=False)
+    return JsonResponse(data)
 
 # API CAMPEONATO - ESTATISTICAS
 def estatisticaCravada(request : HttpRequest, idEdicao : int, idGrupo:int = None) -> JsonResponse:

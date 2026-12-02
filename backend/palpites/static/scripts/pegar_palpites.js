@@ -19,14 +19,13 @@ function pegar_palpite(idCampeonato,idGrupo = null){
     .then(function(data) {
         tabela = document.getElementsByClassName('palpites')[0]
         texto = `<thead><tr class="header"><th class="posicao">Posição</th>`
-        data['palpites'].forEach(user => {
+        data.palpites.forEach(user => {
             texto += `<th>${user.nome}</th>`
         })
-        times = JSON.parse(data['times'])
         texto += `</tr></thead><tbody>`
-        quantidadePalpites = data['palpites'][0].palpites.length
+        quantidadePalpites = data.palpites[0].palpites.length
         for (i=0; i < quantidadePalpites; i++){
-            texto += adicionarLinha(i,data['palpites'],times)
+            texto += adicionarLinha(i,data.palpites,data.times)
         }
         texto += `</tbody>`
         tabela.innerHTML = texto
@@ -39,7 +38,8 @@ function pegar_palpite(idCampeonato,idGrupo = null){
 function adicionarLinha(posicao, palpites,times) {
     var row = "<tr><td class='posicao'>" + (posicao + 1) + "</td>"
     palpites.forEach(palpite => {
-        row += `<td><img class="escudo" src="../../${times[palpite.palpites[posicao].time-1].fields.escudo}" alt="escudo ${times[palpite.palpites[posicao].time-1].fields.Nome}" title="${times[palpite.palpites[posicao].time-1].fields.Nome}"></td>`
+        time = times[palpite.palpites[posicao].time]
+        row += `<td><img class="escudo" src="../../${time.escudo}" alt="escudo ${time.Nome}" title="${time.Nome}"></td>`
     })
     row += "</tr>"
     return row
