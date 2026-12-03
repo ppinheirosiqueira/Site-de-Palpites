@@ -33,7 +33,7 @@ function exibirPartidas(dados){
     
     partidas.forEach(function(jogo){
         texto += '<div class="partida">';
-        texto += '<a href="/partida/-' + edicaoId + "/" + jogo.pk +'">';
+        texto += '<a href="/partida/edicao/' + edicaoSlug + "/" + jogo.pk +'">';
         texto += '<span class="texto nomeCampeonato">' + jogo.Rodada + '</span>';
         texto += '<img class="escudo" src="/' + jogo.Mandante_escudo + '" alt="escudo mandante" title="' + jogo.Mandante_nome +'">';
         
