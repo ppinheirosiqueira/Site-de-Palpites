@@ -1,24 +1,19 @@
 {% extends "palpites/layout.html" %}
 {% load static %}
 
-{% block title %}
-    {{ title }}
-{% endblock %}
+{% block title %}{{ title }}{% endblock %}
 
 {% block style %}
-    <link rel="stylesheet" href="{% static 'styles/campeonato.css' %}?v=1.0">
+    <link rel="stylesheet" href="{% static 'styles/campeonato.css' %}?v=2.0">
+    {% if not campeonato.pontosCorridos %}
+        <script type="text/javascript" src="{% static 'scripts/campeonato_stats.js' %}?v=1.0"></script>
+    {% endif %}
 {% endblock %}
 
 {% block bodyPC %}
-    <h1>Edições do {{ title }}</h1>
-    {% for edicao in edicoes %}
-        <a href="{% url 'edicao' campeonato=edicao.campeonato.id edicao=edicao.num_edicao %}">{{ edicao }}</a><br>
-    {% endfor %}
+    {% include "futebol_manager/blocos_auxiliares/auxiliar_campeonato.html" %}
 {% endblock %}
 
 {% block bodyMobile %}
-    <h1>Edições do {{ title }}</h1>
-    {% for edicao in edicoes %}
-        <a href="{% url 'edicao' campeonato=edicao.campeonato.id edicao=edicao.num_edicao %}">{{ edicao }}</a><br>
-    {% endfor %}
+    {% include "futebol_manager/blocos_auxiliares/auxiliar_campeonato.html" %}
 {% endblock %}

@@ -28,21 +28,29 @@
 {% block bodyPC %}
     {% include "palpites/blocos_auxiliares/auxiliar_modificar_palpite_partida.html" %}
     <div class="partida">
-        {% if anterior != None %}
-            {% if variacao != 0 %}
-                <a href="{% url 'partida_variacao' id=anterior variacao=variacao %}"><button type="button" class="arrow-button left-arrow">&#8592;</button></a>
+        {% if anterior %}
+            {% if contexto != "geral" and alvo_slug %}
+                <a href="{% url 'partida_contexto' contexto=contexto alvo_slug=alvo_slug id=anterior.id %}">
+                    <button type="button" class="arrow-button left-arrow">&#8592;</button>
+                </a>
             {% else %}
-                <a href="{% url 'partida' id=anterior %}"><button type="button" class="arrow-button left-arrow">&#8592;</button></a>
+                <a href="{% url 'partida' id=anterior.id %}">
+                    <button type="button" class="arrow-button left-arrow">&#8592;</button>
+                </a>
             {% endif %}
         {% else %}
             <span></span>
         {% endif %}
         <div class="round">
-            <a href="{% url 'edicao' campeonato=partida.Rodada.edicao_campeonato.campeonato.id edicao=partida.Rodada.edicao_campeonato.num_edicao %}">{{ partida.Rodada.edicao_campeonato }}</a>
-             - 
-            <a href="{% url 'rodada' campeonato=partida.Rodada.edicao_campeonato.campeonato.id edicao=partida.Rodada.edicao_campeonato.num_edicao rodada=partida.Rodada.num %}">{{ partida.Rodada.nome }}</a>
+            <a href="{% url 'edicao' campeonato_slug=partida.Rodada.edicao_campeonato.campeonato.slug edicao_slug=partida.Rodada.edicao_campeonato.slug %}">
+                {{ partida.Rodada.edicao_campeonato }}
+            </a>
+            -
+            <a href="{% url 'rodada' campeonato_slug=partida.Rodada.edicao_campeonato.campeonato.slug edicao_slug=partida.Rodada.edicao_campeonato.slug rodada=partida.Rodada.num %}">
+                {{ partida.Rodada.nome }}
+            </a>
         </div>
-        <a href="{% url 'show_team' id=partida.Mandante.id %}" title="{{ partida.Mandante.Nome }}">    
+        <a href="{% url 'show_team' slug=partida.Mandante.slug %}" title="{{ partida.Mandante.Nome }}">
             <img class="escudo" src="/{{ partida.Mandante.escudo }}" alt="escudo mandante">
         </a>
         {% if partida.golsMandante != -1 %}
@@ -69,15 +77,19 @@
         {% else %}
             <span></span>
         {% endif %}
-        <a href="{% url 'show_team' id=partida.Visitante.id %}" title="{{ partida.Visitante.Nome }}">    
+        <a href="{% url 'show_team' slug=partida.Visitante.slug %}" title="{{ partida.Visitante.Nome }}">    
             <img class="escudo" src="/{{ partida.Visitante.escudo }}" alt="escudo visitante">
         </a>
         {% if proxima != None %}
-            {% if variacao != 0 %}
-                <a href="{% url 'partida_variacao' id=proxima variacao=variacao %}"><button type="button" class="arrow-button right-arrow">&#8594;</button></a>
+            {% if contexto != "geral" and alvo_slug %}
+                <a href="{% url 'partida_contexto' contexto=contexto alvo_slug=alvo_slug id=proxima.id %}">
+                    <button type="button" class="arrow-button right-arrow">&#8594;</button>
+                </a>
             {% else %}
-                <a href="{% url 'partida' id=proxima %}"><button type="button" class="arrow-button right-arrow">&#8594;</button></a>
-            {% endif %}        
+                <a href="{% url 'partida' id=proxima.id %}">
+                    <button type="button" class="arrow-button right-arrow">&#8594;</button>
+                </a>
+            {% endif %}
         {% else %}
             <span></span>
         {% endif %}
@@ -90,11 +102,15 @@
     {% include "palpites/blocos_auxiliares/auxiliar_modificar_palpite_partida.html" %}
     <div class="partida">
         <div class="round">
-            <a href="{% url 'edicao' campeonato=partida.Rodada.edicao_campeonato.campeonato.id edicao=partida.Rodada.edicao_campeonato.num_edicao %}">{{ partida.Rodada.edicao_campeonato }}</a>
-             - 
-            <a href="{% url 'rodada' campeonato=partida.Rodada.edicao_campeonato.campeonato.id edicao=partida.Rodada.edicao_campeonato.num_edicao rodada=partida.Rodada.num %}">{{ partida.Rodada.nome }}</a>
+            <a href="{% url 'edicao' campeonato_slug=partida.Rodada.edicao_campeonato.campeonato.slug edicao_slug=partida.Rodada.edicao_campeonato.slug %}">
+                {{ partida.Rodada.edicao_campeonato }}
+            </a>
+            -
+            <a href="{% url 'rodada' campeonato_slug=partida.Rodada.edicao_campeonato.campeonato.slug edicao_slug=partida.Rodada.edicao_campeonato.slug rodada=partida.Rodada.num %}">
+                {{ partida.Rodada.nome }}
+            </a>
         </div>
-        <a href="{% url 'show_team' id=partida.Mandante.id %}" title="{{ partida.Mandante.Nome }}">    
+        <a href="{% url 'show_team' slug=partida.Mandante.slug %}" title="{{ partida.Mandante.Nome }}">
             <img class="escudo" src="/{{ partida.Mandante.escudo }}" alt="escudo mandante">
         </a>
         {% if partida.golsMandante != -1 %}
@@ -121,7 +137,7 @@
         {% else %}
             <span></span>
         {% endif %}
-        <a href="{% url 'show_team' id=partida.Visitante.id %}" title="{{ partida.Visitante.Nome }}">    
+        <a href="{% url 'show_team' slug=partida.Visitante.slug %}" title="{{ partida.Visitante.Nome }}">    
             <img class="escudo" src="/{{ partida.Visitante.escudo }}" alt="escudo visitante">
         </a>
         <div class="date">{{ partida.dia|date:"d/m/Y H:i:s" }}</div>

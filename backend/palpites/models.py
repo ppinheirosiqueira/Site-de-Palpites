@@ -50,3 +50,28 @@ class MedalhaRodada(models.Model):
 
     def __str__(self):
         return f"{self.get_nivel_display()} - {self.usuario.username} - {self.rodada}"
+
+class PontuacaoRodada(models.Model):
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name="pontuacoes_rodada")
+    rodada = models.ForeignKey(Rodada, on_delete=models.CASCADE, related_name="pontuacoes")
+    pontos = models.IntegerField(default=0)
+    dif_gols = models.IntegerField(default=0)
+    cravadas = models.IntegerField(default=0)
+    zeradas = models.IntegerField(default=0)
+    jogos_palpitados = models.PositiveIntegerField(default=0)
+    media_pontos = models.FloatField(default=0.0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["usuario", "rodada"],
+                name="unique_pontuacao_usuario_rodada",
+            )
+        ]
+        indexes = [
+            models.Index(fields=["rodada", "-pontos", "dif_gols"]),
+            models.Index(fields=["rodada", "-media_pontos", "dif_gols"]),
+        ]
+
+    def __str__(self):
+        return f"{self.usuario.username} - {self.rodada} ({self.pontos} pts)"

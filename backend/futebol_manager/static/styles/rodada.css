@@ -1,0 +1,313 @@
+.rodada-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+  color: var(--fc);
+}
+@media (max-width: 1000px) {
+  .rodada-page {
+    padding: 1rem 0.75rem 3rem;
+  }
+}
+
+.rodada-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.rodada-titulo {
+  text-align: center;
+}
+.rodada-titulo h2 {
+  margin: 0;
+  font-size: 1.7rem;
+}
+@media (max-width: 1000px) {
+  .rodada-titulo h2 {
+    font-size: 1.3rem;
+  }
+}
+.rodada-titulo h2 a {
+  text-decoration: none;
+  color: var(--fc);
+}
+.rodada-titulo h2 a:hover {
+  text-decoration: underline;
+}
+.rodada-titulo .rodada-subtitulo {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.1rem;
+  opacity: 0.85;
+}
+
+.arrow-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--fc);
+  text-decoration: none;
+  font-size: 1.2rem;
+  transition: background-color 0.2s ease;
+}
+.arrow-button:hover {
+  background-color: var(--hover);
+}
+
+.arrow-placeholder {
+  width: 2.6rem;
+}
+
+.rodada-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 1.75rem;
+}
+
+.status-badge {
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+.status-badge.finalizada {
+  border-color: var(--pontos-3);
+  color: var(--pontos-3);
+}
+.status-badge.andamento {
+  background-color: var(--hover);
+}
+
+.btn-acao {
+  padding: 0.45rem 1rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--fc);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.btn-acao:hover {
+  background-color: var(--hover);
+  border-color: var(--selecionado);
+}
+
+.rodada-podio {
+  margin-bottom: 1.75rem;
+}
+.rodada-podio h3 {
+  text-align: center;
+  margin: 0 0 1rem;
+}
+
+.podio-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+@media (max-width: 1000px) {
+  .podio-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.podio-card {
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  padding: 1rem;
+  text-align: center;
+}
+.podio-card .medalha-label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+.podio-card .podio-usuarios {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.podio-card .podio-usuarios a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+  color: var(--fc);
+  font-weight: 600;
+}
+.podio-card .podio-usuarios a img {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border);
+}
+
+.rodada-resumo {
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.resumo-numeros {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  text-align: center;
+  margin-bottom: 0.9rem;
+}
+@media (max-width: 1000px) {
+  .resumo-numeros {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+}
+.stat-item .stat-valor {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.stat-item .stat-label {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.barra-resultados {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background-color: var(--hover);
+}
+.barra-resultados .seg {
+  height: 100%;
+}
+.barra-resultados .mandante {
+  background-color: var(--pontos-3);
+}
+.barra-resultados .empate {
+  background-color: var(--pontos-1);
+}
+.barra-resultados .visitante {
+  background-color: var(--pontos-0);
+}
+
+.rodada-conteudo {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .rodada-conteudo {
+    grid-template-columns: 1fr;
+  }
+}
+.rodada-conteudo h3 {
+  margin: 0 0 1rem;
+  text-align: center;
+}
+
+.partida {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  padding: 1rem 1rem 1.35rem;
+  margin-bottom: 1.25rem;
+}
+.partida .time-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+  color: var(--fc);
+  text-align: center;
+}
+.partida .escudo {
+  width: 2.6rem;
+  height: 2.6rem;
+  object-fit: contain;
+}
+.partida .time-nome {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.partida .placar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.65rem;
+  text-decoration: none;
+  color: var(--fc);
+  font-size: 1.6rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+}
+.partida .placar-link:hover {
+  background-color: var(--hover);
+}
+.partida .date {
+  position: absolute;
+  left: 50%;
+  bottom: -0.65rem;
+  transform: translateX(-50%);
+  background-color: var(--bg);
+  padding: 0 0.6rem;
+  font-size: 0.85rem;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.tabela-ranking {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  overflow: hidden;
+}
+.tabela-ranking th, .tabela-ranking td {
+  padding: 0.65rem 0.5rem;
+  text-align: center;
+}
+.tabela-ranking th {
+  border-bottom: 1px solid var(--border);
+  font-size: 0.95rem;
+}
+.tabela-ranking tr:nth-child(even) {
+  background-color: var(--hover);
+}
+.tabela-ranking a {
+  color: var(--fc);
+  text-decoration: none;
+  font-weight: 600;
+}
+.tabela-ranking a:hover {
+  text-decoration: underline;
+}
+
+/*# sourceMappingURL=rodada.css.map */

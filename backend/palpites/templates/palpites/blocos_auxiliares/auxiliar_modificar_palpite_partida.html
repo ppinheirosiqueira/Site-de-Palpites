@@ -4,13 +4,13 @@
     <div id="resultado">
         <h1>Modificar Resultado</h1>
         <div class="jogo">
-            <a href="{% url 'show_team' id=partida.Mandante.id %}">
+            <a href="{% url 'show_team' slug=partida.Mandante.slug %}">
                 <img class="escudo" src="/{{ partida.Mandante.escudo }}" alt="escudo mandante">
             </a>
             <input type="number" name="golsMandante" id="golsMandante" min=0>
             <span class="texto">X</span>
             <input type="number" name="golsVisitante" id="golsVisitante" min=0>
-            <a href="{% url 'show_team' id=partida.Visitante.id %}">    
+            <a href="{% url 'show_team' slug=partida.Visitante.slug %}">    
                 <img class="escudo" src="/{{ partida.Visitante.escudo }}" alt="escudo visitante">
             </a>
         </div>
@@ -21,13 +21,13 @@
     <div id="palpite">
         <h1>Modificar Palpite</h1>
         <div class="jogo">
-            <a href="{% url 'show_team' id=partida.Mandante.id %}">
+            <a href="{% url 'show_team' slug=partida.Mandante.slug %}">
                 <img class="escudo" src="/{{ partida.Mandante.escudo }}" alt="escudo mandante">
             </a>
             <input type="number" name="golsMandante" id="golsMandante" min=0>
             <span class="texto">X</span>
             <input type="number" name="golsVisitante" id="golsVisitante" min=0>
-            <a href="{% url 'show_team' id=partida.Visitante.id %}">    
+            <a href="{% url 'show_team' slug=partida.Visitante.slug %}">    
                 <img class="escudo" src="/{{ partida.Visitante.escudo }}" alt="escudo visitante">
             </a>
         </div>

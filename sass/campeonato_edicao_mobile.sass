@@ -4,18 +4,31 @@
     position: relative
 
 .nomeCampeonato
-    margin: 1em
+    margin: 1rem
     display: flex
     flex-direction: column
-    gap: 0.5em
+    align-items: flex-start
+    gap: 0.6rem
+
+    h1
+        margin: 0
+        font-size: 1.6rem
+
+    a
+        color: var(--fc)
+        text-decoration: none
+        border-bottom: 2px solid transparent
+        transition: border-color 0.2s ease
+
+        &:hover, &:active
+            border-bottom-color: var(--selecionado)
 
     select
-        width: 7em
-        border-width: 2px
-        border-style: outset
-        border-color: var(--border)   
-        padding: 4px
-        margin: auto 0
+        min-width: 7rem
+        border: 1px solid var(--border)
+        border-radius: 0.5rem
+        padding: 0.35rem 0.65rem
+        font-size: 1rem
         color: var(--fc)
         background-color: var(--bg)
 

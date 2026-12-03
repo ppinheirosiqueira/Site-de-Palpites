@@ -47,6 +47,6 @@ def rankingTimesNoPerfil(id:int,edicao:int):
         numJogos.append(palpites_time.count())
 
     imagem = [time.escudo for time in times]
-    ids = [time.id for time in times]
+    slugs = [time.slug for time in times]
 
-    return sorted(zip(imagem,ids,porcentagemP,difGols,numJogos), key=lambda x: (-x[2], x[3]))
+    return sorted(zip(imagem,slugs,porcentagemP,difGols,numJogos), key=lambda x: (-x[2], x[3]))

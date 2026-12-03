@@ -5,7 +5,7 @@ from django.contrib.auth.models import AbstractUser
 class User(AbstractUser):
     favorite_team = models.ForeignKey('futebol_manager.Time', on_delete=models.SET_NULL, null=True, blank=True)
     profile_image = models.ImageField(upload_to='profile_images', default='profile_images/imagem_inexistente.png')
-    corGrafico = models.CharField(max_length=7, default=gerar_cor_clara())
+    corGrafico = models.CharField(max_length=7, default=gerar_cor_clara)
     corPersonalizada = models.BooleanField(default=False)
     corFundo = models.CharField(max_length=7, null=True, blank=True)
     corFonte = models.CharField(max_length=7, null=True, blank=True)

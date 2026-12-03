@@ -1,44 +1,99 @@
-<h2>Lista de Times por Região</h2>
-
-{% for data_continente in dados_para_template %}
-    <div class="times">
-        <h3>{{ data_continente.continente_obj.nome }}</h3>
-
-        {# ===== SEÇÃO DE SELEÇÕES ===== #}
-        {% if data_continente.selecoes %}
-            <div class="times">
-                <h4>Seleções</h4>
-                <div class="times">
-                    {% for selecao in data_continente.selecoes %}
-                        <a href="{% url 'show_team' id=selecao.id %}" class="time-item">
-                            <img src="{{ selecao.escudo }}" alt="escudo de {{ selecao.Nome }}" class="escudo">
-                            <span class="nome">{{ selecao.Nome }}</span>
-                        </a>
-                    {% endfor %}
-                </div>
+<div class="times-page">
+    <header class="times-header">
+        <h1>Times e Seleções</h1>
+        <div class="times-controles">
+            <input
+                type="search"
+                id="busca-time"
+                class="busca-input"
+                placeholder="Buscar time, seleção ou país..."
+                autocomplete="off"
+            >
+            <div class="filtros-continente" role="tablist">
+                <button type="button" class="filtro-btn ativo" data-continente="todos">Todos</button>
+                {% for data_continente in dados_para_template %}
+                    <button
+                        type="button"
+                        class="filtro-btn"
+                        data-continente="cont-{{ data_continente.continente_obj.id }}"
+                    >
+                        {{ data_continente.continente_obj.nome }}
+                    </button>
+                {% endfor %}
             </div>
-        {% endif %}
+        </div>
+    </header>
 
-        {# ===== SEÇÃO DE CLUBES POR PAÍS ===== #}
-        {% if data_continente.paises_com_clubes %}
-                <div class="times">
-                <h4>Clubes</h4>
-                {% for pais, clubes in data_continente.paises_com_clubes %}
-                    <div class="times">
-                        <h5>{{ pais.nome }}</h5>
-                        <div class="times">
-                            {% for clube in clubes %}
-                                <a href="{% url 'show_team' id=clube.id %}" class="time-item">
-                                    <img src="{{ clube.escudo }}" alt="escudo de {{ clube.Nome }}" class="escudo">
-                                    <span class="nome">{{ clube.Nome }}</span>
+    <div id="lista-continentes">
+        {% for data_continente in dados_para_template %}
+            <section class="continente-bloco" data-continente="cont-{{ data_continente.continente_obj.id }}">
+                <div class="continente-titulo">
+                    <h2>{{ data_continente.continente_obj.nome }}</h2>
+                </div>
+
+                {% if data_continente.selecoes %}
+                    <div class="subsecao" data-subsecao="selecoes">
+                        <h3 class="subsecao-titulo">
+                            Seleções
+                            <span class="badge">{{ data_continente.selecoes|length }}</span>
+                        </h3>
+                        <div class="grid-times">
+                            {% for selecao in data_continente.selecoes %}
+                                <a
+                                    href="{% url 'show_team' slug=selecao.slug %}"
+                                    class="time-card"
+                                    data-nome="{{ selecao.Nome|lower }}"
+                                    data-pais="{{ selecao.pais.nome|default:''|lower }}"
+                                >
+                                    <img src="/{{ selecao.escudo }}" alt="Escudo {{ selecao.Nome }}" class="escudo" loading="lazy">
+                                    <span class="nome">{{ selecao.Nome }}</span>
                                 </a>
                             {% endfor %}
                         </div>
                     </div>
-                {% endfor %}
-            </div>
-        {% endif %}
+                {% endif %}
 
+                {% if data_continente.paises_com_clubes %}
+                    <div class="subsecao" data-subsecao="clubes">
+                        <h3 class="subsecao-titulo">Clubes por País</h3>
+                        <div class="paises-lista">
+                            {% for pais, clubes in data_continente.paises_com_clubes %}
+                                <details class="pais-bloco" open data-pais-bloco="{{ pais.nome|lower }}">
+                                    <summary class="pais-header">
+                                        <div class="pais-info">
+                                            {% if pais.bandeira %}
+                                                <img src="/{{ pais.bandeira }}" alt="Bandeira {{ pais.nome }}" class="bandeira" loading="lazy">
+                                            {% endif %}
+                                            <span class="pais-nome">{{ pais.nome }}</span>
+                                            <span class="badge">{{ clubes|length }}</span>
+                                        </div>
+                                        <span class="seta"></span>
+                                    </summary>
+                                    <div class="grid-times">
+                                        {% for clube in clubes %}
+                                            <a
+                                                href="{% url 'show_team' slug=clube.slug %}"
+                                                class="time-card"
+                                                data-nome="{{ clube.Nome|lower }}"
+                                                data-pais="{{ pais.nome|lower }}"
+                                            >
+                                                <img src="/{{ clube.escudo }}" alt="Escudo {{ clube.Nome }}" class="escudo" loading="lazy">
+                                                <span class="nome">{{ clube.Nome }}</span>
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                </details>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </section>
+        {% empty %}
+            <p class="vazio">Nenhum time cadastrado.</p>
+        {% endfor %}
     </div>
-    <hr>
-{% endfor %}
+
+    <p id="sem-resultados" class="vazio" style="display: none;">
+        Nenhum time encontrado para essa busca.
+    </p>
+</div>

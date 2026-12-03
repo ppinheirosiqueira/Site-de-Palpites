@@ -7,11 +7,7 @@
 {% endblock %}
 
 {% block style %}
-    {% if request|is_pc %}
-        <link rel="stylesheet" href="{% static 'styles/rodada_pc.css' %}?v=1.0">
-    {% else %}
-        <link rel="stylesheet" href="{% static 'styles/rodada_mobile.css' %}?v=1.0">
-    {% endif %}
+    <link rel="stylesheet" href="{% static 'styles/rodada.css' %}?v=1.0">
 {% endblock %}
 
 {% block bodyPC %}

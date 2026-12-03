@@ -1,4 +1,17 @@
 from django.db import models
+from django.utils.text import slugify
+
+def _gerar_slug_unico(instance, base_text: str, field_name: str = "slug") -> str:
+    base_slug = slugify(base_text) or "item"
+    slug = base_slug
+    ModelClass = instance.__class__
+    contador = 2
+
+    while ModelClass.objects.filter(**{field_name: slug}).exclude(pk=instance.pk).exists():
+        slug = f"{base_slug}-{contador}"
+        contador += 1
+
+    return slug
 
 # Create your models here.
 class TipoTime(models.TextChoices):
@@ -35,10 +48,16 @@ class Time(models.Model):
     escudo = models.CharField(max_length=50,unique=True) # terá o endereço para a imagem
     tipo = models.CharField(max_length=2, choices=TipoTime.choices, default=TipoTime.CLUBE, null=True, blank=True)
     pais = models.ForeignKey(Pais, on_delete=models.PROTECT, related_name='times', null=True, blank=True)
+    slug = models.SlugField(max_length=60, unique=True, blank=True)
 
     def __str__(self):
         return self.Nome
-    
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = _gerar_slug_unico(self, self.Nome)
+        super().save(*args, **kwargs)
+
     class Meta:
         db_table = 'palpites_time'
         ordering = ['Nome']
@@ -50,9 +69,15 @@ class Campeonato(models.Model):
     escopo = models.CharField(max_length=3,choices=EscopoCampeonato.choices,default=EscopoCampeonato.NACIONAL)
     continente = models.ForeignKey(Continente,on_delete=models.PROTECT,null=True,blank=True,help_text="Relevante apenas se o escopo for Continental.")
     pais = models.ForeignKey(Pais,on_delete=models.PROTECT,null=True,blank=True,help_text="Relevante apenas se o escopo for Nacional.")
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
 
     def __str__(self):
         return self.nome
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = _gerar_slug_unico(self, self.nome)
+        super().save(*args, **kwargs)
 
     class Meta:
         db_table = 'palpites_campeonato'
@@ -65,9 +90,15 @@ class EdicaoCampeonato(models.Model):
     times = models.ManyToManyField('Time', related_name='edicoes_campeonato')
     comecou = models.BooleanField(default=False)
     terminou = models.BooleanField(default=False)
+    slug = models.SlugField(max_length=140, blank=True)
 
     def __str__(self):
         return f"{self.campeonato.nome + ' ' + self.edicao}"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = _gerar_slug_unico(self, f"{self.campeonato.nome} {self.edicao}")
+        super().save(*args, **kwargs)
 
     class Meta:
         db_table = 'palpites_edicaocampeonato'

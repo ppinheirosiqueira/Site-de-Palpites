@@ -8,33 +8,43 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.core.paginator import Paginator
-from django.db.models import Max
+from django.db.models import Count, Q, Max
 from django.core.files.storage import FileSystemStorage
-from django.db.models import Q
+from django.db import transaction
 
-from palpites.utils import ranking, rankingUsuariosNoTime, palpite_da_partida, cravadas, processar_medalhas_rodada
+from palpites.utils import ranking, rankingUsuariosNoTime, palpite_da_partida, cravadas, processar_medalhas_rodada, recalcular_pontuacao_rodada
 from .utils import classificacao, get_anterior_proximo_partida
 
 from .models import Partida, Continente, TipoTime, Time, EdicaoCampeonato, Rodada, Campeonato, Pais, EscopoCampeonato
 from usuarios.models import User
-from palpites.models import Palpite_Partida, Palpite_Campeonato, Medal
+from palpites.models import Palpite_Partida, Palpite_Campeonato, Medal, MedalhaRodada, PontuacaoRodada
 
-def verPartida(request : HttpRequest, id : int, variacao: str = 0) -> HttpResponse:
-    if variacao != 0:
-        variacao = int(variacao)
-    partida = Partida.objects.get(id=id)
-    anterior, proximo = get_anterior_proximo_partida(partida, variacao)
+MIN_JOGOS_MEDIA_MATA_MATA = 4
+
+def verPartida(request: HttpRequest, id: int, contexto: str = "geral", alvo_slug: str | None = None) -> HttpResponse:
+    partida = get_object_or_404(
+        Partida.objects.select_related("Mandante", "Visitante", "Rodada__edicao_campeonato__campeonato"),
+        pk=id,
+    )
+
+    anterior, proximo = get_anterior_proximo_partida(partida, contexto, alvo_slug)
     palpites, tam_palpites = palpite_da_partida(partida)
-    return render(request, "palpites/partida.html", {
-                "title": partida,
-                "partida": partida,
-                "palpites": palpites,
-                "anterior": anterior,
-                "proxima": proximo,
-                "tamanho_palpites": tam_palpites,
-                "variacao": variacao,
-                "jogoComecou": timezone.now() >= partida.dia,
-    })
+
+    return render(
+        request,
+        "palpites/partida.html",
+        {
+            "title": partida,
+            "partida": partida,
+            "palpites": palpites,
+            "anterior": anterior,
+            "proxima": proximo,
+            "tamanho_palpites": tam_palpites,
+            "contexto": contexto,
+            "alvo_slug": alvo_slug,
+            "jogoComecou": timezone.now() >= partida.dia,
+        },
+    )
 
 def verTimes(request : HttpRequest) -> HttpResponse:
     # 1. A busca eficiente ao banco de dados continua a mesma
@@ -47,7 +57,7 @@ def verTimes(request : HttpRequest) -> HttpResponse:
         clubes_por_pais = {} # Usaremos um dicionário para agrupar os clubes por país
 
         for pais in continente.paises.all():
-            for time in pais.times.all():
+            for time in pais.times.all().order_by('slug'):
                 if time.tipo == TipoTime.SELECAO:
                     selecoes_do_continente.append(time)
                 else: # Se não for seleção, é clube
@@ -65,36 +75,56 @@ def verTimes(request : HttpRequest) -> HttpResponse:
             })
 
     context = {
+        'title': 'Times',
         'dados_para_template': dados_para_template
     }
     
     return render(request, 'futebol_manager/times.html', context)
 
-def verTime(request : HttpRequest, id : int) -> HttpResponse:
-    time = Time.objects.get(id=id)
-    fas = User.objects.filter(favorite_team=id)
-    jogos = Partida.objects.filter(Mandante=id) | Partida.objects.filter(Visitante=id)
-    jogos = jogos.order_by("Rodada__edicao_campeonato", "Rodada__num")
+def verTime(request: HttpRequest, slug: str) -> HttpResponse:
+    time = get_object_or_404(Time, slug=slug)
+    fas = list(
+        User.objects.filter(favorite_team=time).only("id", "username", "profile_image")
+    )
 
+    # Traz todas as chaves estrangeiras usadas na view e no template em uma única query SQL
+    jogos_qs = (
+        Partida.objects
+        .filter(Q(Mandante=time) | Q(Visitante=time))
+        .select_related(
+            "Mandante",
+            "Visitante",
+            "Rodada",
+            "Rodada__edicao_campeonato",
+            "Rodada__edicao_campeonato__campeonato",
+        )
+        .order_by("Rodada__edicao_campeonato", "Rodada__num", "dia", "id")
+    )
+
+    jogos_lista = list(jogos_qs)
     partidas_por_edicao_campeonato = defaultdict(list)
 
-    for jogo in jogos:
-        edicao_campeonato = jogo.Rodada.edicao_campeonato
-        partidas_por_edicao_campeonato[edicao_campeonato].append(jogo)
+    for jogo in jogos_lista:
+        if jogo.Rodada and jogo.Rodada.edicao_campeonato:
+            partidas_por_edicao_campeonato[jogo.Rodada.edicao_campeonato].append(jogo)
 
-    partidas_por_edicao_campeonato = dict(partidas_por_edicao_campeonato)
+    tem_jogo = bool(jogos_lista)
+    tem_acerto = any(jogo.golsMandante != -1 for jogo in jogos_lista)
 
-    if jogos and Palpite_Partida.objects.filter(partida__in=jogos).count() > 0:
-        acertos = rankingUsuariosNoTime(jogos)
-    else:
-        acertos = None
+    # Só calcula o ranking se realmente houver jogo finalizado (evita trabalho à toa)
+    acertos = None
+    if tem_acerto:
+        ids_jogos = [jogo.id for jogo in jogos_lista]
+        if Palpite_Partida.objects.filter(partida_id__in=ids_jogos).exists():
+            acertos = rankingUsuariosNoTime(jogos_qs)
 
     return render(request, "futebol_manager/time.html", {
+        "title": time.Nome,
         "time": time,
         "fas": fas,
-        "temJogo": jogos.count() > 0,
-        "temAcerto": jogos.exclude(golsMandante=-1).count() > 0,
-        "jogos": partidas_por_edicao_campeonato,
+        "temJogo": tem_jogo,
+        "temAcerto": tem_acerto,
+        "jogos": dict(partidas_por_edicao_campeonato),
         "acertos": acertos,
     })
 
@@ -110,14 +140,78 @@ def verCampeonatos(request : HttpRequest) -> HttpResponse:
         'campeonatos': edicoes_por_campeonato    
     })
 
-def verCampeonato(request : HttpRequest, campeonato : int) -> HttpResponse:
+def verCampeonato(request: HttpRequest, campeonato_slug: str) -> HttpResponse:
+    campeonato = get_object_or_404(Campeonato, slug=campeonato_slug)
+    edicoes = (
+        EdicaoCampeonato.objects
+        .filter(campeonato=campeonato)
+        .order_by("-num_edicao", "-edicao")
+    )
+
+    # 1. Quadro de medalhas históricas do campeonato (Ouro > Prata > Bronze)
+    ranking_medalhas = list(
+        Medal.objects
+        .filter(edicao_campeonato__campeonato=campeonato)
+        .values("usuario_id", "usuario__username", "usuario__profile_image")
+        .annotate(
+            ouro=Count("id", filter=Q(nivel=1)),
+            prata=Count("id", filter=Q(nivel=2)),
+            bronze=Count("id", filter=Q(nivel=3)),
+            total=Count("id"),
+        )
+        .order_by("-ouro", "-prata", "-bronze", "usuario__username")
+    )
+
+    # 2. Palpites mais comuns em todas as edições do campeonato
+    palpites_comuns = list(
+        Palpite_Partida.objects
+        .filter(partida__Rodada__edicao_campeonato__campeonato=campeonato)
+        .values("golsMandante", "golsVisitante")
+        .annotate(total=Count("id"))
+        .order_by("-total")[:5]
+    )
+
+    # 3. Melhores rodadas (usando a tabela auxiliar PontuacaoRodada)
+    base_rodadas = (
+        PontuacaoRodada.objects
+        .filter(
+            rodada__edicao_campeonato__campeonato=campeonato,
+            rodada__terminou=True,
+            jogos_palpitados__gt=0,
+        )
+        .select_related("usuario", "rodada", "rodada__edicao_campeonato")
+    )
+
+    melhores_rodadas_pontos = list(
+        base_rodadas.order_by("-pontos", "dif_gols", "-cravadas")[:5]
+    )
+
+    melhores_rodadas_media = []
+    if not campeonato.pontosCorridos:
+        melhores_rodadas_media = list(
+            base_rodadas
+            .filter(jogos_palpitados__gte=MIN_JOGOS_MEDIA_MATA_MATA)
+            .order_by("-media_pontos", "-jogos_palpitados", "dif_gols")[:5]
+        )
+        # Fallback caso o campeonato não tenha nenhuma rodada com >= 4 jogos
+        if not melhores_rodadas_media:
+            melhores_rodadas_media = list(
+                base_rodadas.order_by("-media_pontos", "-jogos_palpitados", "dif_gols")[:5]
+            )
+
     return render(request, "futebol_manager/campeonato.html", {
-        'title': Campeonato.objects.get(id=campeonato).nome,
-        'edicoes': EdicaoCampeonato.objects.filter(campeonato=campeonato),
+        "title": campeonato.nome,
+        "campeonato": campeonato,
+        "edicoes": edicoes,
+        "ranking_medalhas": ranking_medalhas,
+        "palpites_comuns": palpites_comuns,
+        "melhores_rodadas_pontos": melhores_rodadas_pontos,
+        "melhores_rodadas_media": melhores_rodadas_media,
+        "min_jogos_media": MIN_JOGOS_MEDIA_MATA_MATA,
     })
 
-def verEdicaoCampeonato(request : HttpRequest, campeonato : int, edicao : int) -> HttpResponse:
-    edicao = EdicaoCampeonato.objects.get(campeonato=campeonato,num_edicao=edicao)
+def verEdicaoCampeonato(request : HttpRequest, campeonato_slug : str, edicao_slug : str) -> HttpResponse:
+    edicao = EdicaoCampeonato.objects.get(campeonato__slug=campeonato_slug, slug=edicao_slug)
     edicoes = EdicaoCampeonato.objects.filter(campeonato=edicao.campeonato)
     cravadasJogadores = cravadas(edicao.id,None)
 
@@ -174,23 +268,95 @@ def verEdicaoCampeonato(request : HttpRequest, campeonato : int, edicao : int) -
 
     return render(request, "futebol_manager/campeonato_edicao.html", contexto)
 
-def verRodada(request : HttpRequest, campeonato : int, edicao : int, rodada : int) -> HttpResponse:
-    edicao = EdicaoCampeonato.objects.get(campeonato=campeonato,num_edicao=edicao)
-    rodadaAtual = Rodada.objects.get(edicao_campeonato=edicao,num=rodada)
-    try:
-        anterior = Rodada.objects.get(edicao_campeonato=edicao, num=rodada-1)
-    except:
-        anterior = None
-    try:
-        proxima = Rodada.objects.get(edicao_campeonato=edicao, num=rodada+1)
-    except:
-        proxima = None
+def verRodada(
+    request: HttpRequest,
+    campeonato_slug: str,
+    edicao_slug: str,
+    rodada: int,
+) -> HttpResponse:
+    edicao = get_object_or_404(
+        EdicaoCampeonato.objects.select_related("campeonato"),
+        slug=edicao_slug,
+        campeonato__slug=campeonato_slug,
+    )
+    rodada_obj = get_object_or_404(Rodada, edicao_campeonato=edicao, num=rodada)
+
+    anterior = (
+        Rodada.objects
+        .filter(edicao_campeonato=edicao, num__lt=rodada_obj.num)
+        .order_by("-num")
+        .first()
+    )
+    proxima = (
+        Rodada.objects
+        .filter(edicao_campeonato=edicao, num__gt=rodada_obj.num)
+        .order_by("num")
+        .first()
+    )
+
+    partidas = list(
+        Partida.objects
+        .filter(Rodada=rodada_obj)
+        .select_related("Mandante", "Visitante")
+        .order_by("dia", "id")
+    )
+
+    # Estatísticas dos resultados (somente partidas com placar lançado)
+    finalizadas = [p for p in partidas if p.golsMandante != -1 and p.golsVisitante != -1]
+    qtd_finalizadas = len(finalizadas)
+    vitorias_mandante = sum(1 for p in finalizadas if p.golsMandante > p.golsVisitante)
+    empates = sum(1 for p in finalizadas if p.golsMandante == p.golsVisitante)
+    vitorias_visitante = sum(1 for p in finalizadas if p.golsVisitante > p.golsMandante)
+    total_gols = sum(p.golsMandante + p.golsVisitante for p in finalizadas)
+
+    stats_rodada = {
+        "total_jogos": len(partidas),
+        "finalizadas": qtd_finalizadas,
+        "mandante": vitorias_mandante,
+        "empates": empates,
+        "visitante": vitorias_visitante,
+        "pct_mandante": round((vitorias_mandante / qtd_finalizadas) * 100, 1) if qtd_finalizadas else 0,
+        "pct_empates": round((empates / qtd_finalizadas) * 100, 1) if qtd_finalizadas else 0,
+        "pct_visitante": round((vitorias_visitante / qtd_finalizadas) * 100, 1) if qtd_finalizadas else 0,
+        "total_gols": total_gols,
+        "media_gols": round(total_gols / qtd_finalizadas, 2) if qtd_finalizadas else 0,
+    }
+
+    # Medalhistas da rodada (agrupados por nível para suportar empates)
+    medalhas_qs = (
+        MedalhaRodada.objects
+        .filter(rodada=rodada_obj)
+        .select_related("usuario")
+        .order_by("usuario__username")
+    )
+    podio = {
+        "ouro": [m.usuario for m in medalhas_qs if m.nivel == MedalhaRodada.OURO],
+        "prata": [m.usuario for m in medalhas_qs if m.nivel == MedalhaRodada.PRATA],
+        "bronze": [m.usuario for m in medalhas_qs if m.nivel == MedalhaRodada.BRONZE],
+    }
+    tem_podio = any(podio.values())
+
+    # Ranking da rodada: usa a tabela auxiliar se finalizada; caso contrário usa sua função atual
+    if rodada_obj.terminou:
+        ranking_rodada = list(
+            PontuacaoRodada.objects
+            .filter(rodada=rodada_obj)
+            .select_related("usuario")
+            .order_by("-pontos", "dif_gols", "-cravadas", "usuario__username")
+        )
+    else:
+        ranking_rodada = None  # ou chame sua função atual de ranking para rodada em andamento
+
     return render(request, "futebol_manager/rodada.html", {
-        'edicao': edicao,
-        'anterior': anterior,
-        'proxima': proxima,
-        'partidas': Partida.objects.filter(Rodada=rodadaAtual).order_by('dia'),
-        'rodada': rodadaAtual,
+        "rodada": rodada_obj,
+        "edicao": edicao,
+        "anterior": anterior,
+        "proxima": proxima,
+        "partidas": partidas,
+        "stats_rodada": stats_rodada,
+        "podio": podio,
+        "tem_podio": tem_podio,
+        "ranking_rodada": ranking_rodada,
     })
 
 # Views de Administração
@@ -423,13 +589,21 @@ def finalizarCampeonato(request: HttpRequest, edicao:int) -> HttpRequest:
     return redirect(url)
 
 @staff_member_required
-def finalizar_rodada(request, rodada_id):
-    rodada = get_object_or_404(Rodada, id=rodada_id)
-    rodada.terminou = True
-    rodada.save()
-    processar_medalhas_rodada(rodada)
-    return redirect(reverse('rodada', kwargs={
-        'campeonato': rodada.edicao_campeonato.campeonato.id,
-        'edicao': rodada.edicao_campeonato.num_edicao,
-        'rodada': rodada.num
+@require_POST
+def finalizar_rodada(request, rodada_id: int):
+    rodada = get_object_or_404(
+        Rodada.objects.select_related("edicao_campeonato__campeonato"),
+        id=rodada_id,
+    )
+
+    with transaction.atomic():
+        rodada.terminou = True
+        rodada.save(update_fields=["terminou"])
+        recalcular_pontuacao_rodada(rodada)
+        processar_medalhas_rodada(rodada)
+
+    return redirect(reverse("rodada", kwargs={
+        "campeonato_slug": rodada.edicao_campeonato.campeonato.slug,
+        "edicao_slug": rodada.edicao_campeonato.slug,
+        "rodada": rodada.num,
     }))

@@ -1,10 +1,10 @@
 <span>
     <h1>Lista de Campeonatos</h1>
     {% for campeonato, edicoes in campeonatos.items %}
+        <a href="{% url 'campeonato' campeonato_slug=campeonato.slug %}">{{ campeonato }}</a>
         <select name="{{ campeonato }}" id="{{ campeonato }}" onchange="redirect(this)">
-            <option>{{ campeonato }}</option>
             {% for edicao in edicoes %}
-                <option data-url="{% url 'edicao' campeonato=edicao.campeonato.id edicao=edicao.num_edicao %}">{{ edicao }}</option>
+                <option data-url="{% url 'edicao' campeonato_slug=edicao.campeonato.slug edicao_slug=edicao.slug %}">{{ edicao }}</option>
             {% endfor %}
         </select>
     {% endfor %}

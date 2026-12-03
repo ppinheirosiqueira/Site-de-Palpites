@@ -1,19 +1,41 @@
 @use 'mixins'
 
 .nomeCampeonato
-    font-size: xx-large
-    margin: 2em 10%
+    display: flex
+    align-items: center
+    flex-wrap: wrap
+    gap: 1rem
+    font-size: 2rem
+    font-weight: 700
+    margin: 1.75rem 10% 1.5rem
+
+    a
+        color: var(--fc)
+        text-decoration: none
+        border-bottom: 2px solid transparent
+        padding-bottom: 2px
+        transition: border-color 0.2s ease, opacity 0.2s ease
+
+        &:hover
+            border-bottom-color: var(--selecionado)
+            opacity: 0.9
 
     select
-        width: 7em
-        border-width: 2px
-        border-style: outset
-        border-color: var(--border)   
-        padding: 4px
-        font-size: 0.6em
-        margin: auto 0
+        min-width: 6.5rem
+        border: 1px solid var(--border)
+        border-radius: 0.5rem
+        padding: 0.35rem 0.65rem
+        font-size: 1.05rem
+        font-weight: 600
         color: var(--fc)
         background-color: var(--bg)
+        cursor: pointer
+        transition: border-color 0.2s ease, background-color 0.2s ease
+
+        &:hover, &:focus
+            border-color: var(--selecionado)
+            background-color: var(--hover)
+            outline: none
 
 .campeonato
     display: flex

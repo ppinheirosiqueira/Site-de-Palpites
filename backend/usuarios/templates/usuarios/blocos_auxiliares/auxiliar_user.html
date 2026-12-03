@@ -21,7 +21,7 @@
     <div class="medalhas">
         <img src="{% static 'icons/podium.svg' %}" alt="pódio" class="podio">
         {% for medalha in medalhas %}
-            <a href="{% url 'edicao' campeonato=medalha.edicao_campeonato.campeonato.id edicao=medalha.edicao_campeonato.num_edicao %}">
+            <a href="{% url 'edicao' campeonato_slug=medalha.edicao_campeonato.campeonato.slug edicao_slug=medalha.edicao_campeonato.slug %}">
                 {% if medalha.nivel == 1 %}
                     <img src="{% static 'icons/medal-gold.svg' %}" alt="ouro"  title="Campeão - {{ medalha.edicao_campeonato }}">
                 {% elif medalha.nivel == 2 %}
@@ -55,10 +55,10 @@
                 </tr>
             </thead>
             <tbody>
-                {% for imagem,ids,pontosP,difGols,numJogos in media %}
+                {% for imagem,slugs,pontosP,difGols,numJogos in media %}
                     <tr>
-                        <td><a href="{% url 'show_team' id=ids %}">
-                            <img src="../{{ imagem }}" alt="escudo" class="escudo">
+                        <td><a href="{% url 'show_team' slug=slugs %}">
+                            <img src="/{{ imagem }}" alt="escudo" class="escudo">
                         </a></td>
                         <td>{{ pontosP|floatformat:2 }}</td>
                         <td>{{ difGols|floatformat:2 }}</td>

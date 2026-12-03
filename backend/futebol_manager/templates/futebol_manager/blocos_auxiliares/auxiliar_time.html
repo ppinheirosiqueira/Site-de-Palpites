@@ -1,18 +1,20 @@
-<img src="../{{ time.escudo }}" alt="escudo" class="escudo">
+<img src="/{{ time.escudo }}" alt="escudo de {{ time.Nome }}" class="escudo">
 <h1>{{ time.Nome }}</h1>
 <hr width="80%">
-{% if fas|length > 0 %}
+
+{% if fas %}
     <div class="fas">
         <h1>Torcedores</h1>
         {% for torcedor in fas %}
-            <a href="{%  url 'userView' id=torcedor.id %}">
-                <img src="../{{ torcedor.profile_image.url }}" alt="perfil do {{ torcedor.username }}" class="perfil">
+            <a href="{% url 'userView' id=torcedor.id %}">
+                <img src="{{ torcedor.profile_image.url }}" alt="perfil do {{ torcedor.username }}" class="perfil" loading="lazy">
                 {{ torcedor.username }}
             </a>
         {% endfor %}
     </div>
     <hr width="80%">
 {% endif %}
+
 {% if temJogo %}
     <h1>Partidas</h1>
     {% for edicao_campeonato, partidas in jogos.items %}
@@ -23,34 +25,37 @@
             </label>
             <div class="content-spoiler jogos_checkbox">
                 {% for jogo in partidas %}
-                    <a href="{% url 'partida_variacao' id=jogo.id variacao=time.id %}">
-                        <img class="escudo" src="../{{ jogo.Mandante.escudo }}" alt="escudo mandante">
+                    <a href="{% url 'partida_contexto' contexto='time' alvo_slug=time.slug id=jogo.id %}">
+                        <img class="escudo" src="/{{ jogo.Mandante.escudo }}" alt="escudo {{ jogo.Mandante.Nome }}" title="{{ jogo.Mandante.Nome }}" loading="lazy">
                         <span class="texto">
                             {% if jogo.golsMandante > -1 %}{{ jogo.golsMandante }}{% endif %}
-                            X 
+                            X
                             {% if jogo.golsVisitante > -1 %}{{ jogo.golsVisitante }}{% endif %}
                         </span>
-                        <img class="escudo" src="../{{ jogo.Visitante.escudo }}" alt="escudo visitante">
+                        <img class="escudo" src="/{{ jogo.Visitante.escudo }}" alt="escudo {{ jogo.Visitante.Nome }}" title="{{ jogo.Visitante.Nome }}" loading="lazy">
                     </a>
                 {% endfor %}
             </div>
         </div>
     {% endfor %}
 {% endif %}
-{% if temAcerto %}
+
+{% if temAcerto and acertos %}
     <hr width="80%">
     <h1>Ranking dos usuários</h1>
     <table class="ranking">
         <thead>
-            <th>Usuário</th>
-            <th>% Aproveitamento</th>
-            <th>Média Dif. Gols</th>
-            <th>Número de Jogos Palpitados</th>
+            <tr>
+                <th>Usuário</th>
+                <th>% Aproveitamento</th>
+                <th>Média Dif. Gols</th>
+                <th>Número de Jogos Palpitados</th>
+            </tr>
         </thead>
         <tbody>
             {% for usuario, id, porcentagemP, difGols, numJogos in acertos %}
                 <tr>
-                    <td><a href="{%  url 'userView' id=id %}">{{ usuario }}</a></td>
+                    <td><a href="{% url 'userView' id=id %}">{{ usuario }}</a></td>
                     <td>{{ porcentagemP|floatformat:2 }}</td>
                     <td>{{ difGols|floatformat:2 }}</td>
                     <td>{{ numJogos }}</td>

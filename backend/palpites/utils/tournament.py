@@ -1,14 +1,15 @@
 from collections import defaultdict
 
+from django.db import transaction
 from django.db.models import F, Count
 
 from futebol_manager.utils import auxRankingClassificacao
 
-from .score import check_pontuacao, check_diferenca_gols
+from .score import check_pontuacao, check_diferenca_gols, check_pontuacao_jogo, check_diferenca_gols_individual
 
 from usuarios.models import User, Grupo
-from futebol_manager.models import EdicaoCampeonato, Rodada
-from ..models import Palpite_Partida, Palpite_Campeonato, MedalhaRodada
+from futebol_manager.models import EdicaoCampeonato
+from ..models import Palpite_Partida, Palpite_Campeonato, PontuacaoRodada
 
 def get_edicoes_usuario(id:int) -> list:
     palpites = Palpite_Partida.objects.filter(usuario=id)
@@ -151,3 +152,56 @@ def medalhasRodadas(edicao, grupo):
         dados.append((ranking_display, item['id'], item['username'], item['ouro'], item['prata'], item['bronze']))
 
     return dados
+
+@transaction.atomic
+def recalcular_pontuacao_rodada(rodada) -> None:
+    """Recalcula e persiste a pontuação consolidada de todos os usuários na rodada."""
+    palpites = (
+        Palpite_Partida.objects
+        .filter(partida__Rodada=rodada)
+        .exclude(partida__golsMandante=-1)
+        .exclude(partida__golsVisitante=-1)
+        .select_related("partida")
+    )
+
+    acumulado = {}
+    for palpite in palpites:
+        pontos = check_pontuacao_jogo(palpite)
+        dif_gols = check_diferenca_gols_individual(palpite)
+        uid = palpite.usuario_id
+
+        reg = acumulado.setdefault(uid, {
+            "pontos": 0,
+            "dif_gols": 0,
+            "cravadas": 0,
+            "zeradas": 0,
+            "jogos_palpitados": 0,
+        })
+
+        reg["pontos"] += pontos
+        reg["dif_gols"] += dif_gols
+        reg["jogos_palpitados"] += 1
+        if pontos == 3:
+            reg["cravadas"] += 1
+        elif pontos == 0:
+            reg["zeradas"] += 1
+
+    PontuacaoRodada.objects.filter(rodada=rodada).delete()
+
+    objetos = [
+        PontuacaoRodada(
+            usuario_id=uid,
+            rodada=rodada,
+            pontos=dados["pontos"],
+            dif_gols=dados["dif_gols"],
+            cravadas=dados["cravadas"],
+            zeradas=dados["zeradas"],
+            jogos_palpitados=dados["jogos_palpitados"],
+            media_pontos=round(dados["pontos"] / dados["jogos_palpitados"], 4),
+        )
+        for uid, dados in acumulado.items()
+        if dados["jogos_palpitados"] > 0
+    ]
+
+    if objetos:
+        PontuacaoRodada.objects.bulk_create(objetos)

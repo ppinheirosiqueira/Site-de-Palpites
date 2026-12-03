@@ -3,18 +3,31 @@
 }
 
 .nomeCampeonato {
-  margin: 1em;
+  margin: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.5em;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.nomeCampeonato h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.nomeCampeonato a {
+  color: var(--fc);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.2s ease;
+}
+.nomeCampeonato a:hover, .nomeCampeonato a:active {
+  border-bottom-color: var(--selecionado);
 }
 .nomeCampeonato select {
-  width: 7em;
-  border-width: 2px;
-  border-style: outset;
-  border-color: var(--border);
-  padding: 4px;
-  margin: auto 0;
+  min-width: 7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 1rem;
   color: var(--fc);
   background-color: var(--bg);
 }
@@ -572,3 +585,5 @@
   left: 0;
   background: var(--bg);
 }
+
+/*# sourceMappingURL=campeonato_edicao_mobile.css.map */

@@ -18,13 +18,13 @@
                     <div class="player">
                         <a href="{% url 'userView' id=palpite.usuario.id %}">{{ palpite.usuario }}</a>
                     </div>
-                    <a href="{% url 'show_team' id=partida.Mandante.id %}">
+                    <a href="{% url 'show_team' slug=partida.Mandante.slug %}">
                         <img class="escudo" src="/{{ partida.Mandante.escudo }}" alt="escudo mandante">
                     </a>
                     <span class="texto">{{ palpite.golsMandante }}</span>
                     <span class="texto">X</span>
                     <span class="texto">{{ palpite.golsVisitante }}</span>
-                    <a href="{% url 'show_team' id=partida.Visitante.id %}">
+                    <a href="{% url 'show_team' slug=partida.Visitante.slug %}">
                         <img class="escudo" src="/{{ partida.Visitante.escudo }}" alt="escudo visitante">
                     </a>
                     <div class="resultado-wrapper">

@@ -4,21 +4,21 @@ from . import views, api
 urlpatterns = [
     # ============== Campeonatos ==============
     path("campeonato", views.verCampeonatos, name="campeonatos"),
-    path("campeonato/<int:campeonato>", views.verCampeonato, name="campeonato"),
-    path("campeonato/<int:campeonato>/<int:edicao>", views.verEdicaoCampeonato, name="edicao"),    
-    path("campeonato/<int:campeonato>/<int:edicao>/<int:rodada>", views.verRodada, name="rodada"),
+    path("campeonato/<slug:campeonato_slug>", views.verCampeonato, name="campeonato"),
+    path("campeonato/<slug:campeonato_slug>/<slug:edicao_slug>", views.verEdicaoCampeonato, name="edicao"),
+    path("campeonato/<slug:campeonato_slug>/<slug:edicao_slug>/rodada/<int:rodada>", views.verRodada, name="rodada"),
     path("register_tournament", views.register_tournament, name="register_tournament"),
     path("register_team_tournament", views.register_team_tournament, name="register_team_tournament"),
     path("finalizarCampeonato/<int:edicao>", views.finalizarCampeonato, name="finalizarCampeonato"),
 
     # ============== Times ==============
     path("times", views.verTimes, name="show_teams"),
-    path("time/<int:id>", views.verTime, name="show_team"),
+    path("time/<slug:slug>", views.verTime, name="show_team"),
     path("registrar_time", views.register_team, name="register_team"),
 
     # ============== Partidas ==============
     path("partida/<int:id>", views.verPartida, name="partida"),
-    path("partida/<str:variacao>/<int:id>", views.verPartida, name="partida_variacao"),
+    path("partida/<str:contexto>/<slug:alvo_slug>/<int:id>", views.verPartida, name="partida_contexto"),
     path("registrar_partida", views.register_match, name="register_match"),
     path("atualizar_partida", views.editarPartida, name="change_match"),
     path("registrar_partidas", views.register_matches, name="register_matches"),

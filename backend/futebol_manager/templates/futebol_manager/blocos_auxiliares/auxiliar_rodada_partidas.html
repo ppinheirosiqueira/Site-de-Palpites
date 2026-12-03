@@ -1,47 +1,201 @@
-<div class="header">
-    {% if anterior != None %}
-        <a href="{% url 'rodada' campeonato=anterior.edicao_campeonato.campeonato.id edicao=edicao.num_edicao rodada=anterior.num %}"><button type="button" class="arrow-button left-arrow">&#8592;</button></a>
-    {% else %}
-        <span></span>
-    {% endif %}
-        <h2><a href="{% url 'edicao' campeonato=rodada.edicao_campeonato.campeonato.id edicao=edicao.num_edicao %}">{{ rodada.edicao_campeonato }}</a> - {{ rodada.nome }}</h2>
+<div class="rodada-page">
+    <header class="rodada-header">
+        {% if anterior %}
+            <a
+                href="{% url 'rodada' campeonato_slug=edicao.campeonato.slug edicao_slug=edicao.slug rodada=anterior.num %}"
+                class="arrow-button"
+                title="Rodada anterior: {{ anterior.nome }}"
+            >&#8592;</a>
+        {% else %}
+            <span class="arrow-placeholder"></span>
+        {% endif %}
+
+        <div class="rodada-titulo">
+            <h2>
+                <a href="{% url 'edicao' campeonato_slug=edicao.campeonato.slug edicao_slug=edicao.slug %}">
+                    {{ rodada.edicao_campeonato }}
+                </a>
+            </h2>
+            <span class="rodada-subtitulo">{{ rodada.nome }}</span>
+        </div>
+
+        {% if proxima %}
+            <a
+                href="{% url 'rodada' campeonato_slug=edicao.campeonato.slug edicao_slug=edicao.slug rodada=proxima.num %}"
+                class="arrow-button"
+                title="Próxima rodada: {{ proxima.nome }}"
+            >&#8594;</a>
+        {% else %}
+            <span class="arrow-placeholder"></span>
+        {% endif %}
+    </header>
+
+    {# Barra de status e ação de staff separada do header #}
+    <div class="rodada-status-bar">
+        {% if rodada.terminou %}
+            <span class="status-badge finalizada">✓ Rodada Finalizada</span>
+        {% else %}
+            <span class="status-badge andamento">
+                Em andamento ({{ stats_rodada.finalizadas }}/{{ stats_rodada.total_jogos }} jogos)
+            </span>
+        {% endif %}
+
         {% if user.is_staff %}
-            {% if rodada.terminou %}
-                <span class="rodada-status finalizada">✓ Finalizada</span>
-                <a href="{% url 'finalizar_rodada' rodada_id=rodada.id %}">
-                    <button type="button" class="btn-reprocessar">↺ Reprocessar Medalhas</button>
-                </a>
-            {% else %}
-                <a href="{% url 'finalizar_rodada' rodada_id=rodada.id %}">
-                    <button type="button" class="btn-finalizar">Finalizar Rodada</button>
-                </a>
-            {% endif %}
+            <form method="post" action="{% url 'finalizar_rodada' rodada_id=rodada.id %}" class="form-admin">
+                {% csrf_token %}
+                {% if rodada.terminou %}
+                    <button type="submit" class="btn-acao btn-reprocessar">↺ Reprocessar Medalhas</button>
+                {% else %}
+                    <button type="submit" class="btn-acao btn-finalizar">Finalizar Rodada</button>
+                {% endif %}
+            </form>
         {% endif %}
-    {% if proxima != None %}
-        <a href="{% url 'rodada' campeonato=proxima.edicao_campeonato.campeonato.id edicao=edicao.num_edicao rodada=proxima.num %}"><button type="button" class="arrow-button right-arrow">&#8594;</button></a>
-    {% else %}
-        <span></span>
-    {% endif %}   
-</div>
-{% for partida in partidas %}
-    <div class="partida">
-        <a href="{% url 'show_team' id=partida.Mandante.id %}">    
-            <img class="escudo" src="/{{ partida.Mandante.escudo }}" alt="escudo mandante">
-        </a>
-        {% if partida.golsMandante != -1 %}
-            <span class="texto">{{ partida.golsMandante }}</span>
-        {% else %}
-            <span></span>
-        {% endif %}
-        <span class="texto">X</span>
-        {% if partida.golsVisitante != -1 %}
-            <span class="texto">{{ partida.golsVisitante }}</span>
-        {% else %}
-            <span></span>
-        {% endif %}
-        <a href="{% url 'show_team' id=partida.Visitante.id %}">    
-            <img class="escudo" src="/{{ partida.Visitante.escudo }}" alt="escudo visitante">
-        </a>
-        <div class="date">{{ partida.dia|date:"d/m/Y H:i:s" }}</div>
     </div>
-{% endfor %}
+
+    {# Pódio dos vencedores da rodada #}
+    {% if tem_podio %}
+        <section class="rodada-podio">
+            <h3>Vencedores da Rodada</h3>
+            <div class="podio-cards">
+                {% if podio.ouro %}
+                    <div class="podio-card ouro">
+                        <span class="medalha-label">🥇 1º Lugar</span>
+                        <div class="podio-usuarios">
+                            {% for u in podio.ouro %}
+                                <a href="{% url 'userView' id=u.id %}">
+                                    <img src="{{ u.profile_image.url }}" alt="{{ u.username }}" loading="lazy">
+                                    <span>{{ u.username }}</span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if podio.prata %}
+                    <div class="podio-card prata">
+                        <span class="medalha-label">🥈 2º Lugar</span>
+                        <div class="podio-usuarios">
+                            {% for u in podio.prata %}
+                                <a href="{% url 'userView' id=u.id %}">
+                                    <img src="{{ u.profile_image.url }}" alt="{{ u.username }}" loading="lazy">
+                                    <span>{{ u.username }}</span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if podio.bronze %}
+                    <div class="podio-card bronze">
+                        <span class="medalha-label">🥉 3º Lugar</span>
+                        <div class="podio-usuarios">
+                            {% for u in podio.bronze %}
+                                <a href="{% url 'userView' id=u.id %}">
+                                    <img src="{{ u.profile_image.url }}" alt="{{ u.username }}" loading="lazy">
+                                    <span>{{ u.username }}</span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+    {# Resumo estatístico dos jogos da rodada #}
+    {% if stats_rodada.finalizadas > 0 %}
+        <section class="rodada-resumo">
+            <div class="resumo-numeros">
+                <div class="stat-item">
+                    <span class="stat-valor">{{ stats_rodada.mandante }}</span>
+                    <span class="stat-label">Vit. Mandante ({{ stats_rodada.pct_mandante }}%)</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-valor">{{ stats_rodada.empates }}</span>
+                    <span class="stat-label">Empates ({{ stats_rodada.pct_empates }}%)</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-valor">{{ stats_rodada.visitante }}</span>
+                    <span class="stat-label">Vit. Visitante ({{ stats_rodada.pct_visitante }}%)</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-valor">{{ stats_rodada.total_gols }}</span>
+                    <span class="stat-label">Gols ({{ stats_rodada.media_gols }}/jogo)</span>
+                </div>
+            </div>
+            <div class="barra-resultados" aria-label="Distribuição de resultados">
+                {% if stats_rodada.pct_mandante > 0 %}
+                    <div class="seg mandante" style="width: {{ stats_rodada.pct_mandante|stringformat:'g' }}%"></div>
+                {% endif %}
+                {% if stats_rodada.pct_empates > 0 %}
+                    <div class="seg empate" style="width: {{ stats_rodada.pct_empates|stringformat:'g' }}%"></div>
+                {% endif %}
+                {% if stats_rodada.pct_visitante > 0 %}
+                    <div class="seg visitante" style="width: {{ stats_rodada.pct_visitante|stringformat:'g' }}%"></div>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+    {# Layout em duas colunas no desktop: Partidas + Ranking da Rodada #}
+    <div class="rodada-conteudo">
+        <section class="rodada-partidas">
+            <h3>Partidas</h3>
+            {% for partida in partidas %}
+                <div class="partida">
+                    <a href="{% url 'show_team' slug=partida.Mandante.slug %}" title="{{ partida.Mandante.Nome }}" class="time-link">
+                        <img class="escudo" src="/{{ partida.Mandante.escudo }}" alt="Escudo {{ partida.Mandante.Nome }}" loading="lazy">
+                        <span class="time-nome">{{ partida.Mandante.Nome }}</span>
+                    </a>
+
+                    <a
+                        href="{% url 'partida_contexto' contexto='edicao' alvo_slug=edicao.slug id=partida.id %}"
+                        class="placar-link"
+                        title="Ver palpites da partida"
+                    >
+                        <span class="gols">{% if partida.golsMandante != -1 %}{{ partida.golsMandante }}{% endif %}</span>
+                        <span class="versus">X</span>
+                        <span class="gols">{% if partida.golsVisitante != -1 %}{{ partida.golsVisitante }}{% endif %}</span>
+                    </a>
+
+                    <a href="{% url 'show_team' slug=partida.Visitante.slug %}" title="{{ partida.Visitante.Nome }}" class="time-link">
+                        <img class="escudo" src="/{{ partida.Visitante.escudo }}" alt="Escudo {{ partida.Visitante.Nome }}" loading="lazy">
+                        <span class="time-nome">{{ partida.Visitante.Nome }}</span>
+                    </a>
+
+                    <div class="date">{{ partida.dia|date:"d/m/Y H:i" }}</div>
+                </div>
+            {% empty %}
+                <p class="vazio">Nenhuma partida cadastrada nesta rodada.</p>
+            {% endfor %}
+        </section>
+
+        {% if ranking_rodada %}
+            <section class="rodada-ranking">
+                <h3>Ranking da Rodada</h3>
+                <table class="tabela-ranking">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Usuário</th>
+                            <th>Pts</th>
+                            <th>Dif.</th>
+                            <th title="Cravadas">🎯</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in ranking_rodada %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td><a href="{% url 'userView' id=item.usuario.id %}">{{ item.usuario.username }}</a></td>
+                                <td><strong>{{ item.pontos }}</strong></td>
+                                <td>{{ item.dif_gols }}</td>
+                                <td>{{ item.cravadas }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        {% endif %}
+    </div>
+</div>

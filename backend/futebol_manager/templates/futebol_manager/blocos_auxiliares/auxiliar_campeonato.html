@@ -1,0 +1,164 @@
+{% load static %}
+
+<div class="campeonato-page">
+    <header class="campeonato-header">
+        <h1>{{ campeonato.nome }}</h1>
+        <div class="edicoes-lista">
+            {% for edicao in edicoes %}
+                <a
+                    href="{% url 'edicao' campeonato_slug=campeonato.slug edicao_slug=edicao.slug %}"
+                    class="edicao-pill {% if not edicao.terminou and edicao.comecou %}ativa{% endif %}"
+                >
+                    {{ edicao.edicao }}
+                </a>
+            {% empty %}
+                <p class="vazio">Nenhuma edição cadastrada.</p>
+            {% endfor %}
+        </div>
+    </header>
+
+    <div class="campeonato-grid">
+        {# Quadro de Medalhas #}
+        <section class="card-estatistica">
+            <h2>Quadro de Medalhas</h2>
+            {% if ranking_medalhas %}
+                <table class="tabela-stats">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Usuário</th>
+                            <th title="Ouro">🥇</th>
+                            <th title="Prata">🥈</th>
+                            <th title="Bronze">🥉</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in ranking_medalhas %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>
+                                    <a href="{% url 'userView' id=item.usuario_id %}">{{ item.usuario__username }}</a>
+                                </td>
+                                <td>{{ item.ouro }}</td>
+                                <td>{{ item.prata }}</td>
+                                <td>{{ item.bronze }}</td>
+                                <td><strong>{{ item.total }}</strong></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="vazio">Nenhuma edição finalizada ainda.</p>
+            {% endif %}
+        </section>
+
+        {# Palpites Mais Comuns #}
+        <section class="card-estatistica">
+            <h2>Palpites Mais Comuns</h2>
+            {% if palpites_comuns %}
+                <table class="tabela-stats">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Placar</th>
+                            <th>Ocorrências</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for palpite in palpites_comuns %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td class="placar-destaque">{{ palpite.golsMandante }} x {{ palpite.golsVisitante }}</td>
+                                <td>{{ palpite.total }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="vazio">Nenhum palpite registrado ainda.</p>
+            {% endif %}
+        </section>
+
+        {# Melhores Rodadas #}
+        <section class="card-estatistica card-largo">
+            <div class="card-topo">
+                <h2>Melhores Rodadas da História</h2>
+                {% if not campeonato.pontosCorridos and melhores_rodadas_media %}
+                    <div class="toggle-metrica">
+                        <button type="button" class="btn-metrica ativo" data-alvo="ranking-media">
+                            Melhor Média (mín. {{ min_jogos_media }} jogos)
+                        </button>
+                        <button type="button" class="btn-metrica" data-alvo="ranking-pontos">
+                            Maior Pontuação
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if not campeonato.pontosCorridos and melhores_rodadas_media %}
+                <table class="tabela-stats" id="ranking-media">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Usuário</th>
+                            <th>Rodada</th>
+                            <th>Média</th>
+                            <th>Pontos (Jogos)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in melhores_rodadas_media %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td><a href="{% url 'userView' id=r.usuario.id %}">{{ r.usuario.username }}</a></td>
+                                <td>
+                                    <a href="{% url 'rodada' campeonato_slug=campeonato.slug edicao_slug=r.rodada.edicao_campeonato.slug rodada=r.rodada.num %}">
+                                        {{ r.rodada.edicao_campeonato.edicao }} - {{ r.rodada.nome }}
+                                    </a>
+                                </td>
+                                <td><strong>{{ r.media_pontos|floatformat:2 }}</strong></td>
+                                <td>{{ r.pontos }} ({{ r.jogos_palpitados }})</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+
+            {% if melhores_rodadas_pontos %}
+                <table
+                    class="tabela-stats"
+                    id="ranking-pontos"
+                    {% if not campeonato.pontosCorridos and melhores_rodadas_media %}style="display: none;"{% endif %}
+                >
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Usuário</th>
+                            <th>Rodada</th>
+                            <th>Pontos</th>
+                            <th>Dif. Gols</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in melhores_rodadas_pontos %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td><a href="{% url 'userView' id=r.usuario.id %}">{{ r.usuario.username }}</a></td>
+                                <td>
+                                    <a href="{% url 'rodada' campeonato_slug=campeonato.slug edicao_slug=r.rodada.edicao_campeonato.slug rodada=r.rodada.num %}">
+                                        {{ r.rodada.edicao_campeonato.edicao }} - {{ r.rodada.nome }}
+                                    </a>
+                                </td>
+                                <td><strong>{{ r.pontos }}</strong></td>
+                                <td>{{ r.dif_gols }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="vazio">Nenhuma rodada finalizada ainda.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>

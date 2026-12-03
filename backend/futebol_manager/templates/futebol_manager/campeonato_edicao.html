@@ -21,9 +21,9 @@
         var nomesRodadas = ["Todas", {% for rodada in rodadas %}"{{ rodada.nome }}"{% if not forloop.last %},{% endif %}{% endfor %}];
     </script>
     {% if request|is_pc %}
-        <link rel="stylesheet" href="{% static 'styles/campeonato_edicao_pc.css' %}">
+        <link rel="stylesheet" href="{% static 'styles/campeonato_edicao_pc.css' %}?v=1.0">
     {% else %}
-        <link rel="stylesheet" href="{% static 'styles/campeonato_edicao_mobile.css' %}">
+        <link rel="stylesheet" href="{% static 'styles/campeonato_edicao_mobile.css' %}?v=1.0">
         <script type="text/javascript" src="{% static 'scripts/selecionarDiv.js' %}?v=1.0"></script>
     {% endif %}
     {% if edicao.campeonato.pontosCorridos %}
@@ -37,13 +37,13 @@
 
 {% block bodyPC %}
     <div class="nomeCampeonato">
-        {{ edicao.campeonato }}
+        <a href="{% url 'campeonato' campeonato_slug=edicao.campeonato.slug %}">{{ edicao.campeonato }}</a>
         <select onchange="redirect(this)">
             {% for outraEdicao in edicoes %}
                 {% if outraEdicao == edicao %}
                     <option selected>{{ outraEdicao.edicao }}</option>
                 {% else %}
-                    <option data-url="{% url 'edicao' campeonato=outraEdicao.campeonato.id edicao=outraEdicao.num_edicao %}">{{ outraEdicao.edicao }}</option>
+                    <option data-url="{% url 'edicao' campeonato_slug=outraEdicao.campeonato.slug edicao_slug=outraEdicao.slug %}">{{ outraEdicao.edicao }}</option>
                 {% endif %}
             {% endfor %}
         </select>
@@ -255,7 +255,7 @@
             <div class="container-partidas">
                 {% for partida in page %}
                     <div class="partida">
-                        <a href="{% url 'partida_variacao' id=partida.id variacao=edicao.id|neg %}">
+                        <a href="{% url 'partida_contexto' contexto='edicao' alvo_slug=edicao.slug id=partida.id %}">
                             <span class="texto nomeCampeonato">{{ partida.Rodada.edicao_campeonato.campeonato}} - {{ partida.Rodada.nome }}</span>
                             <img class="escudo" src="../../{{ partida.Mandante.escudo }}" alt="escudo mandante" title="{{ partida.Mandante.Nome }}">
                             <span class="texto">{% if partida.golsMandante > -1 %}{{ partida.golsMandante }}{% endif %} 
@@ -307,13 +307,13 @@
 
 {% block bodyMobile %}
     <div class="nomeCampeonato">
-        <h1>{{ edicao.campeonato }}</h1>
+        <h1><a href="{% url 'campeonato' campeonato_slug=edicao.campeonato.slug %}">{{ edicao.campeonato }}</a></h1>
         <select onchange="redirect(this)">
             {% for outraEdicao in edicoes %}
                 {% if outraEdicao == edicao %}
                     <option selected>{{ outraEdicao.edicao }}</option>
                 {% else %}
-                    <option data-url="{% url 'edicao' campeonato=outraEdicao.campeonato.id edicao=outraEdicao.num_edicao %}">{{ outraEdicao.edicao }}</option>
+                    <option data-url="{% url 'edicao' campeonato_slug=outraEdicao.campeonato.slug edicao_slug=outraEdicao.slug %}">{{ outraEdicao.edicao }}</option>
                 {% endif %}
             {% endfor %}
         </select>
@@ -440,7 +440,7 @@
         <div class="container-partidas">
             {% for partida in page %}
                 <div class="partida">
-                    <a href="{% url 'partida_variacao' id=partida.id variacao=edicao.id|neg %}">
+                    <a href="{% url 'partida_contexto' contexto='edicao' alvo_slug=edicao.slug id=partida.id %}">
                         <span class="texto nomeCampeonato">{{ partida.Rodada.edicao_campeonato.campeonato}} - {{ partida.Rodada.nome }}</span>
                         <img class="escudo" src="../../{{ partida.Mandante.escudo }}" alt="escudo mandante" title="{{ partida.Mandante.Nome }}">
                         <span class="texto">{% if partida.golsMandante > -1 %}{{ partida.golsMandante }}{% endif %} 
