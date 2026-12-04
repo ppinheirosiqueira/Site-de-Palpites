@@ -287,9 +287,6 @@
                         {% endfor %}
                     </tbody>
                 </table>
-                <button type="button" class="btn-expandir" aria-expanded="false" aria-label="Expandir lista" title="Ver mais">
-                    <span class="triangulo" aria-hidden="true"></span>
-                </button>
             {% endif %}
 
             {% if melhores_rodadas_pontos %}
@@ -323,12 +320,12 @@
                         {% endfor %}
                     </tbody>
                 </table>
-                <button type="button" class="btn-expandir" aria-expanded="false" aria-label="Expandir lista" title="Ver mais">
-                    <span class="triangulo" aria-hidden="true"></span>
-                </button>
             {% else %}
                 <p class="vazio">Nenhuma rodada finalizada ainda.</p>
             {% endif %}
+            <button type="button" class="btn-expandir" aria-expanded="false" aria-label="Expandir lista" title="Ver mais">
+                <span class="triangulo" aria-hidden="true"></span>
+            </button>
         </section>
     </div>
 </div>
