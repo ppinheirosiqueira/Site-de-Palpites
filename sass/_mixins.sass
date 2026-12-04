@@ -31,3 +31,46 @@
 @mixin mobile
     @media(max-width: 1000px)
         @content
+
+@mixin select-clean
+    padding: 0.4rem 0.75rem
+    border: 1px solid var(--border)
+    border-radius: 0.6rem
+    background-color: var(--bg)
+    color: var(--fc)
+    font-size: 0.95rem
+    font-weight: 600
+    cursor: pointer
+    transition: border-color 0.2s ease, background-color 0.2s ease
+
+    &:hover, &:focus
+        border-color: var(--selecionado)
+        background-color: var(--hover)
+        outline: none
+
+@mixin botao-clean
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    gap: 0.4rem
+    padding: 0.45rem 1rem
+    border: 1px solid var(--border)
+    border-radius: 0.6rem
+    background-color: transparent
+    color: var(--fc)
+    font-size: 0.95rem
+    font-weight: 600
+    text-decoration: none
+    cursor: pointer
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease
+
+    &:hover:not(:disabled)
+        background-color: var(--hover)
+        border-color: var(--selecionado)
+
+    &:active:not(:disabled)
+        transform: translateY(1px)
+
+    &:disabled
+        opacity: 0.45
+        cursor: not-allowed

@@ -214,27 +214,26 @@
         .filtro
             margin: 2% 10%
             display: flex
+            align-items: center
 
             input[type=radio]
                 display: none
 
             input[type=radio] + label
-                background-color: var(--bg)
-                color: var(--fc)
-                font-size: 1em
+                @include mixins.botao-clean
                 margin: 0 0.5em
-                padding: 0.2em 0.8em
-                border-width: 2px
-                border-style: outset
-                border-color: var(--border)
-                cursor: pointer
-                @include mixins.flex-center
+                padding: 0.35rem 0.9rem
+                font-size: 0.95rem
+                user-select: none
 
             input[type=radio]:checked + label
+                background-color: var(--selecionado)
+                border-color: var(--selecionado)
+                color: var(--bg)
+
+                &:hover
                     background-color: var(--selecionado)
-                    border-color: var(--bg)
-                    color: var(--bg)
-                    cursor: pointer
+                    border-color: var(--selecionado)
 
             .selecao
                 width: 100%
@@ -250,13 +249,7 @@
 
                 select
                     width: 20%
-                    border-width: 2px
-                    border-style: outset
-                    border-color: var(--border)    
-                    padding: 5px
                     margin: auto 0
-                    color: var(--fc)
-                    background-color: var(--bg)
 
         .classificacao
             margin: 0 2.5%
@@ -346,14 +339,7 @@
         margin-bottom: 0.5em
 
         button
-            background-color: var(--bg)
-            color: var(--fc)
             margin: 0 0.5em
-            padding: 0.2em 0.8em
-            border-width: 2px
-            border-style: outset
-            border-color: var(--border)
-            cursor: pointer
 
         span
             color: var(--fc)
@@ -440,13 +426,7 @@
 
     select
         width: 100%
-        border-width: 2px
-        border-style: outset
-        border-color: var(--border)   
-        padding: 4px
         margin: auto 0
-        color: var(--fc)
-        background-color: var(--bg)
 
 .podium
     width: 90%

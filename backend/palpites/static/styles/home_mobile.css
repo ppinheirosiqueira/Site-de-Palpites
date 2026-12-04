@@ -19,18 +19,8 @@
   gap: 0.25em;
 }
 .rankingContainer .filtro select {
-  color: var(--fc);
-  background-color: var(--bg);
-  border: none;
   font-size: 0.8em;
-  border-width: 2px;
-  border-style: outset;
-  border-color: var(--border);
-  padding: 0.5em;
   width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .rankingContainer .filtro .filtro-rodada {
   display: flex;
@@ -216,14 +206,7 @@
   margin-bottom: 0.5em;
 }
 .jogos .pagination button {
-  background-color: var(--bg);
-  color: var(--fc);
   margin: 0 0.5em;
-  padding: 0.2em 0.8em;
-  border-width: 2px;
-  border-style: outset;
-  border-color: var(--border);
-  cursor: pointer;
 }
 .jogos .pagination span {
   color: var(--fc);
@@ -260,3 +243,5 @@
   margin: auto 0;
   font-size: 1em;
 }
+
+/*# sourceMappingURL=home_mobile.css.map */

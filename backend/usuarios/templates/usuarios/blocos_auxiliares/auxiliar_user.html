@@ -19,18 +19,52 @@
 {% if tem_medalha %}
     <hr width="80%">
     <div class="medalhas">
-        <img src="{% static 'icons/podium.svg' %}" alt="pódio" class="podio">
-        {% for medalha in medalhas %}
-            <a href="{% url 'edicao' campeonato_slug=medalha.edicao_campeonato.campeonato.slug edicao_slug=medalha.edicao_campeonato.slug %}">
-                {% if medalha.nivel == 1 %}
-                    <img src="{% static 'icons/medal-gold.svg' %}" alt="ouro"  title="Campeão - {{ medalha.edicao_campeonato }}">
-                {% elif medalha.nivel == 2 %}
-                    <img src="{% static 'icons/medal-silver.svg' %}" alt="prata"  title="Vice - {{ medalha.edicao_campeonato }}">
-                {% elif medalha.nivel == 3 %}
-                    <img src="{% static 'icons/medal-bronze.svg' %}" alt="bronze"  title="3ª lugar - {{ medalha.edicao_campeonato }}">
-                {% endif %}
-            </a>
-        {% endfor %}
+        <div class="medalhas-topo">
+            <img src="{% static 'icons/podium.svg' %}" alt="pódio" class="podio">
+            <h2>Conquistas por Campeonato</h2>
+        </div>
+
+        <div class="medalhas-campeonatos">
+            {% for grupo in medalhas_por_campeonatos %}
+                <div class="campeonato-medalhas-card">
+                    <div class="campeonato-medalhas-header">
+                        <a href="{% url 'campeonato' campeonato_slug=grupo.campeonato.slug %}" class="campeonato-nome">
+                            {{ grupo.campeonato.nome }}
+                        </a>
+                        <div class="resumo-niveis">
+                            {% if grupo.ouro > 0 %}
+                                <span class="badge-medalha ouro" title="Ouro">{{ grupo.ouro }}x 🥇</span>
+                            {% endif %}
+                            {% if grupo.prata > 0 %}
+                                <span class="badge-medalha prata" title="Prata">{{ grupo.prata }}x 🥈</span>
+                            {% endif %}
+                            {% if grupo.bronze > 0 %}
+                                <span class="badge-medalha bronze" title="Bronze">{{ grupo.bronze }}x 🥉</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="lista-medalhas-edicao">
+                        {% for medalha in grupo.medalhas %}
+                            <a
+                                href="{% url 'edicao' campeonato_slug=medalha.edicao_campeonato.campeonato.slug edicao_slug=medalha.edicao_campeonato.slug %}"
+                                class="medalha-item"
+                                title="{% if medalha.nivel == 1 %}Campeão{% elif medalha.nivel == 2 %}Vice-campeão{% elif medalha.nivel == 3 %}3º lugar{% endif %} - {{ medalha.edicao_campeonato }}"
+                            >
+                                {% if medalha.nivel == 1 %}
+                                    <img src="{% static 'icons/medal-gold.svg' %}" alt="ouro">
+                                {% elif medalha.nivel == 2 %}
+                                    <img src="{% static 'icons/medal-silver.svg' %}" alt="prata">
+                                {% elif medalha.nivel == 3 %}
+                                    <img src="{% static 'icons/medal-bronze.svg' %}" alt="bronze">
+                                {% endif %}
+                                <span class="edicao-tag">{{ medalha.edicao_campeonato.edicao }}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
     </div>
 {% endif %}
 {% if total_predictions > 0 %}

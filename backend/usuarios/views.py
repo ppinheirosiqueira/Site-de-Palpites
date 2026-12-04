@@ -1,5 +1,7 @@
 import json
 
+from collections import defaultdict
+
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.contrib.auth import authenticate, login, logout
@@ -86,7 +88,34 @@ def verUsuario(request : HttpRequest, id : int) -> HttpResponse:
         media = rankingTimesNoPerfil(id,edicoes[0].id)
     else:
         media = None
-    medalhas = Medal.objects.filter(usuario=usuario).order_by("nivel")
+    medalhas_qs = (
+        Medal.objects
+        .filter(usuario=usuario)
+        .select_related("edicao_campeonato", "edicao_campeonato__campeonato")
+        .order_by("edicao_campeonato__campeonato__nome", "-edicao_campeonato__num_edicao", "nivel")
+    )
+
+    medalhas_por_campeonato_dict = defaultdict(lambda: {
+        "campeonato": None,
+        "ouro": 0,
+        "prata": 0,
+        "bronze": 0,
+        "medalhas": [],
+    })
+
+    for m in medalhas_qs:
+        camp = m.edicao_campeonato.campeonato
+        grupo = medalhas_por_campeonato_dict[camp.id]
+        grupo["campeonato"] = camp
+        grupo["medalhas"].append(m)
+        if m.nivel == 1:
+            grupo["ouro"] += 1
+        elif m.nivel == 2:
+            grupo["prata"] += 1
+        elif m.nivel == 3:
+            grupo["bronze"] += 1
+
+    medalhas_por_campeonato = list(medalhas_por_campeonato_dict.values())
 
     contexto = {
         "title": f"Perfil do Usuário - {usuario.username}",
@@ -99,8 +128,8 @@ def verUsuario(request : HttpRequest, id : int) -> HttpResponse:
         "accuracy_total": aT,
         "media": media,
         "edicoes": edicoes,
-        "tem_medalha": len(medalhas),
-        "medalhas": medalhas,
+        "tem_medalha": len(medalhas_por_campeonato),
+        "medalhas_por_campeonatos": medalhas_por_campeonato,
     }
 
     if request.user.id == id:

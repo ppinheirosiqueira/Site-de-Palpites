@@ -27,7 +27,7 @@
 }
 .home .rankingContainer .filtro select {
   font-size: 0.8em;
-  width: 15em;
+  width: 100%;
 }
 .home .rankingContainer .filtro .filtro-rodada {
   display: flex;
@@ -290,3 +290,5 @@
   margin-right: 5px;
   vertical-align: middle;
 }
+
+/*# sourceMappingURL=home_pc.css.map */

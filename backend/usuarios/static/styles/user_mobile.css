@@ -67,17 +67,148 @@ h1 {
 }
 
 .medalhas {
+  width: 100%;
+  max-width: 1000px;
+  margin: 1.5rem auto;
+  padding: 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+@media (max-width: 1000px) {
+  .medalhas {
+    padding: 0 0.75rem;
+  }
+}
+.medalhas .medalhas-topo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.medalhas .medalhas-topo .podio {
+  width: 2.2rem;
+  height: 2.2rem;
+  filter: var(--filter);
+}
+.medalhas .medalhas-topo h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: var(--fc);
+}
+@media (max-width: 1000px) {
+  .medalhas .medalhas-topo h2 {
+    font-size: 1.35rem;
+  }
+}
+.medalhas .medalhas-campeonatos {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.25rem;
+}
+@media (max-width: 1000px) {
+  .medalhas .medalhas-campeonatos {
+    grid-template-columns: 1fr;
+  }
+}
+
+.campeonato-medalhas-card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background-color: var(--bg);
+  transition: border-color 0.2s ease;
+}
+.campeonato-medalhas-card:hover {
+  border-color: var(--selecionado);
+}
+
+.campeonato-medalhas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.campeonato-medalhas-header .campeonato-nome {
+  color: var(--fc);
+  text-decoration: none;
+  font-size: 1.15rem;
+  font-weight: 700;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.2s ease;
+}
+.campeonato-medalhas-header .campeonato-nome:hover {
+  border-bottom-color: var(--selecionado);
+}
+.campeonato-medalhas-header .resumo-niveis {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.badge-medalha {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background-color: var(--hover);
+  color: var(--fc);
+}
+.badge-medalha.ouro {
+  border-color: rgba(255, 215, 0, 0.55);
+}
+.badge-medalha.prata {
+  border-color: rgba(192, 192, 192, 0.55);
+}
+.badge-medalha.bronze {
+  border-color: rgba(205, 127, 50, 0.55);
+}
+
+.lista-medalhas-edicao {
   display: flex;
   flex-wrap: wrap;
-  padding: 1% 20%;
+  gap: 0.75rem;
 }
-.medalhas .podio {
-  flex-grow: 1;
-  width: 100%;
-  height: 6em;
+
+.medalha-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  text-decoration: none;
+  color: var(--fc);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
-.medalhas img {
-  width: 4em;
+.medalha-item:hover {
+  background-color: var(--hover);
+  border-color: var(--border);
+  transform: translateY(-2px);
+}
+.medalha-item img {
+  width: 2.4rem;
+  height: 2.4rem;
+  object-fit: contain;
+}
+.medalha-item .edicao-tag {
+  font-size: 0.82rem;
+  font-weight: 700;
+  opacity: 0.9;
 }
 
 /*# sourceMappingURL=user_mobile.css.map */

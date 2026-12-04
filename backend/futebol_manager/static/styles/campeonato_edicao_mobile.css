@@ -156,25 +156,46 @@
   display: none;
 }
 #classificacao .filtro input[type=radio] + label {
-  background-color: var(--bg);
-  color: var(--fc);
-  font-size: 1em;
-  margin: 0 0.5em;
-  padding: 0.2em 0.8em;
-  border-width: 2px;
-  border-style: outset;
-  border-color: var(--border);
-  cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background-color: transparent;
+  color: var(--fc);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+#classificacao .filtro input[type=radio] + label:hover:not(:disabled) {
+  background-color: var(--hover);
+  border-color: var(--selecionado);
+}
+#classificacao .filtro input[type=radio] + label:active:not(:disabled) {
+  transform: translateY(1px);
+}
+#classificacao .filtro input[type=radio] + label:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+#classificacao .filtro input[type=radio] + label {
+  margin: 0 0.5em;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.95rem;
+  user-select: none;
 }
 #classificacao .filtro input[type=radio]:checked + label {
-  background-color: var(--fc);
+  background-color: var(--selecionado);
+  border-color: var(--selecionado);
   color: var(--bg);
-  border-color: var(--bg);
-  cursor: pointer;
+}
+#classificacao .filtro input[type=radio]:checked + label:hover {
+  background-color: var(--selecionado);
+  border-color: var(--selecionado);
 }
 #classificacao .filtro .selecao {
   width: 100%;
@@ -189,13 +210,7 @@
 }
 #classificacao .filtro .rodadas select {
   width: 100%;
-  border-width: 2px;
-  border-style: outset;
-  border-color: var(--border);
-  padding: 5px;
   margin: auto 0;
-  color: var(--fc);
-  background-color: var(--bg);
 }
 #classificacao .tabelaClassificacao {
   width: 100%;
@@ -444,14 +459,7 @@
   margin-bottom: 0.5em;
 }
 #jogos .pagination button {
-  background-color: var(--bg);
-  color: var(--fc);
   margin: 0 0.5em;
-  padding: 0.2em 0.8em;
-  border-width: 2px;
-  border-style: outset;
-  border-color: var(--border);
-  cursor: pointer;
 }
 #jogos .pagination span {
   color: var(--fc);
@@ -499,13 +507,7 @@
 }
 #estatisticas select {
   width: 100%;
-  border-width: 2px;
-  border-style: outset;
-  border-color: var(--border);
-  padding: 5px;
   margin: auto 0;
-  color: var(--fc);
-  background-color: var(--bg);
 }
 #estatisticas .ranking {
   margin: 0 1%;
