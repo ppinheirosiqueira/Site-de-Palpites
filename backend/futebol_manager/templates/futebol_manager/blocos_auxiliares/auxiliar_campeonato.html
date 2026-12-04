@@ -18,70 +18,234 @@
     </header>
 
     <div class="campeonato-grid">
-        {# Quadro de Medalhas #}
-        <section class="card-estatistica">
-            <h2>Quadro de Medalhas</h2>
-            {% if ranking_medalhas %}
-                <table class="tabela-stats">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Usuário</th>
-                            <th title="Ouro">🥇</th>
-                            <th title="Prata">🥈</th>
-                            <th title="Bronze">🥉</th>
-                            <th>Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in ranking_medalhas %}
+        {# ==================== COLUNA ESQUERDA ==================== #}
+        <div class="coluna-stats">
+            {# Quadro de Medalhas (Edições) #}
+            <section class="card-estatistica card-expansivel">
+                <h2>Quadro de Medalhas</h2>
+                {% if ranking_medalhas %}
+                    <table class="tabela-stats tabela-expansivel">
+                        <thead>
                             <tr>
-                                <td>{{ forloop.counter }}</td>
-                                <td>
-                                    <a href="{% url 'userView' id=item.usuario_id %}">{{ item.usuario__username }}</a>
-                                </td>
-                                <td>{{ item.ouro }}</td>
-                                <td>{{ item.prata }}</td>
-                                <td>{{ item.bronze }}</td>
-                                <td><strong>{{ item.total }}</strong></td>
+                                <th>#</th>
+                                <th>Usuário</th>
+                                <th title="Ouro">🥇</th>
+                                <th title="Prata">🥈</th>
+                                <th title="Bronze">🥉</th>
+                                <th>Total</th>
                             </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            {% else %}
-                <p class="vazio">Nenhuma edição finalizada ainda.</p>
-            {% endif %}
-        </section>
+                        </thead>
+                        <tbody>
+                            {% for item in ranking_medalhas %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        <a href="{% url 'userView' id=item.usuario_id %}">{{ item.usuario__username }}</a>
+                                    </td>
+                                    <td>{{ item.ouro }}</td>
+                                    <td>{{ item.prata }}</td>
+                                    <td>{{ item.bronze }}</td>
+                                    <td><strong>{{ item.total }}</strong></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <button type="button" class="btn-expandir" aria-expanded="false" aria-label="Expandir lista" title="Ver mais">
+                        <span class="triangulo" aria-hidden="true"></span>
+                    </button>
+                {% else %}
+                    <p class="vazio">Nenhuma edição finalizada ainda.</p>
+                {% endif %}
+            </section>
 
-        {# Palpites Mais Comuns #}
-        <section class="card-estatistica">
-            <h2>Palpites Mais Comuns</h2>
-            {% if palpites_comuns %}
-                <table class="tabela-stats">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Placar</th>
-                            <th>Ocorrências</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for palpite in palpites_comuns %}
+            {# Estatísticas Gerais (Somatório de todas as edições) #}
+            <section class="card-expansivel card-estatistica">
+                <div class="card-topo">
+                    <h2>Estatísticas Gerais</h2>
+                    {% if ranking_geral_pontos or ranking_medalhas_rodada %}
+                        <select id="seletorEstatisticasCamp" class="seletor-stats" aria-label="Selecionar estatística">
+                            <option value="stat-pontos">Pontuação Total</option>
+                            <option value="stat-cravadas">Nº Cravadas</option>
+                            <option value="stat-media">Média de Pontos/Jogo</option>
+                            <option value="stat-medalhas-rodada">Medalhas de Rodadas</option>
+                        </select>
+                    {% endif %}
+                </div>
+
+                {% if ranking_geral_pontos or ranking_medalhas_rodada %}
+                    {# 1. Pontuação Total #}
+                    <table class="tabela-stats tabela-stat-geral tabela-expansivel" id="stat-pontos">
+                        <thead>
                             <tr>
-                                <td>{{ forloop.counter }}</td>
-                                <td class="placar-destaque">{{ palpite.golsMandante }} x {{ palpite.golsVisitante }}</td>
-                                <td>{{ palpite.total }}</td>
+                                <th>#</th>
+                                <th>Usuário</th>
+                                <th>Pontos</th>
+                                <th>Dif. Gols</th>
+                                <th>Jogos</th>
                             </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            {% else %}
-                <p class="vazio">Nenhum palpite registrado ainda.</p>
-            {% endif %}
-        </section>
+                        </thead>
+                        <tbody>
+                            {% for item in ranking_geral_pontos %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td><a href="{% url 'userView' id=item.usuario_id %}">{{ item.usuario__username }}</a></td>
+                                    <td><strong>{{ item.total_pontos }}</strong></td>
+                                    <td>{{ item.total_dif_gols }}</td>
+                                    <td>{{ item.total_jogos }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
 
-        {# Melhores Rodadas #}
-        <section class="card-estatistica card-largo">
+                    {# 2. Cravadas e Zeradas #}
+                    <table class="tabela-stats tabela-stat-geral tabela-expansivel" id="stat-cravadas" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Usuário</th>
+                                <th>Cravadas</th>
+                                <th>Zeradas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in ranking_cravadas %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td><a href="{% url 'userView' id=item.usuario_id %}">{{ item.usuario__username }}</a></td>
+                                    <td><strong>{{ item.total_cravadas }}</strong></td>
+                                    <td>{{ item.total_zeradas }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    {# 3. Média de Pontos/Jogo #}
+                    <table class="tabela-stats tabela-stat-geral tabela-expansivel" id="stat-media" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Usuário</th>
+                                <th>Média</th>
+                                <th>Jogos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in ranking_media_pontos %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td><a href="{% url 'userView' id=item.usuario_id %}">{{ item.usuario__username }}</a></td>
+                                    <td><strong>{{ item.media_pontos|floatformat:2 }}</strong></td>
+                                    <td>{{ item.total_jogos }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    {# 4. Medalhas de Rodadas #}
+                    <table class="tabela-stats tabela-stat-geral tabela-expansivel" id="stat-medalhas-rodada" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Usuário</th>
+                                <th title="Ouro">🥇</th>
+                                <th title="Prata">🥈</th>
+                                <th title="Bronze">🥉</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in ranking_medalhas_rodada %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td><a href="{% url 'userView' id=item.usuario_id %}">{{ item.usuario__username }}</a></td>
+                                    <td>{{ item.ouro }}</td>
+                                    <td>{{ item.prata }}</td>
+                                    <td>{{ item.bronze }}</td>
+                                    <td><strong>{{ item.total }}</strong></td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="6">Nenhuma medalha de rodada registrada.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <button type="button" class="btn-expandir" aria-expanded="false" aria-label="Expandir lista" title="Ver mais">
+                        <span class="triangulo" aria-hidden="true"></span>
+                    </button>
+                {% else %}
+                    <p class="vazio">Nenhuma rodada finalizada ainda.</p>
+                {% endif %}
+            </section>
+        </div>
+
+        {# ==================== COLUNA DIREITA ==================== #}
+        <div class="coluna-stats">
+            {# Palpites Mais Comuns #}
+            <section class="card-expansivel card-estatistica">
+                <h2>Palpites Mais Comuns</h2>
+                {% if palpites_comuns %}
+                    <table class="tabela-stats tabela-expansivel">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Placar</th>
+                                <th>Ocorrências</th>
+                                <th>%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for palpite in palpites_comuns %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td class="placar-destaque">{{ palpite.golsMandante }} x {{ palpite.golsVisitante }}</td>
+                                    <td>{{ palpite.total }}</td>
+                                    <td>{{ palpite.percentual|floatformat:1 }}%</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <button type="button" class="btn-expandir" aria-expanded="false" aria-label="Expandir lista" title="Ver mais">
+                        <span class="triangulo" aria-hidden="true"></span>
+                    </button>
+                {% else %}
+                    <p class="vazio">Nenhum palpite registrado ainda.</p>
+                {% endif %}
+            </section>
+
+            {# Resultados Reais Mais Comuns #}
+            <section class="card-expansivel card-estatistica">
+                <h2>Resultados Mais Comuns</h2>
+                {% if resultados_comuns %}
+                    <table class="tabela-stats tabela-expansivel">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Placar</th>
+                                <th>Ocorrências</th>
+                                <th>%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for resultado in resultados_comuns %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td class="placar-destaque">{{ resultado.golsMandante }} x {{ resultado.golsVisitante }}</td>
+                                    <td>{{ resultado.total }}</td>
+                                    <td>{{ resultado.percentual|floatformat:1 }}%</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <button type="button" class="btn-expandir" aria-expanded="false" aria-label="Expandir lista" title="Ver mais">
+                        <span class="triangulo" aria-hidden="true"></span>
+                    </button>
+                {% else %}
+                    <p class="vazio">Nenhuma partida finalizada ainda.</p>
+                {% endif %}
+            </section>
+        </div>
+
+        {# ==================== CARD LARGO (BASE) ==================== #}
+        <section class="card-estatistica card-expansivel card-largo">
             <div class="card-topo">
                 <h2>Melhores Rodadas da História</h2>
                 {% if not campeonato.pontosCorridos and melhores_rodadas_media %}
@@ -97,7 +261,7 @@
             </div>
 
             {% if not campeonato.pontosCorridos and melhores_rodadas_media %}
-                <table class="tabela-stats" id="ranking-media">
+                <table class="tabela-stats tabela-expansivel" id="ranking-media">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -123,11 +287,14 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                <button type="button" class="btn-expandir" aria-expanded="false" aria-label="Expandir lista" title="Ver mais">
+                    <span class="triangulo" aria-hidden="true"></span>
+                </button>
             {% endif %}
 
             {% if melhores_rodadas_pontos %}
                 <table
-                    class="tabela-stats"
+                    class="tabela-stats tabela-expansivel"
                     id="ranking-pontos"
                     {% if not campeonato.pontosCorridos and melhores_rodadas_media %}style="display: none;"{% endif %}
                 >
@@ -156,6 +323,9 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                <button type="button" class="btn-expandir" aria-expanded="false" aria-label="Expandir lista" title="Ver mais">
+                    <span class="triangulo" aria-hidden="true"></span>
+                </button>
             {% else %}
                 <p class="vazio">Nenhuma rodada finalizada ainda.</p>
             {% endif %}

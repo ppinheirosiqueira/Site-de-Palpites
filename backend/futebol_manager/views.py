@@ -8,7 +8,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.core.paginator import Paginator
-from django.db.models import Count, Q, Max
+from django.db.models import Count, Q, Max, Sum
 from django.core.files.storage import FileSystemStorage
 from django.db import transaction
 
@@ -148,7 +148,7 @@ def verCampeonato(request: HttpRequest, campeonato_slug: str) -> HttpResponse:
         .order_by("-num_edicao", "-edicao")
     )
 
-    # 1. Quadro de medalhas históricas do campeonato (Ouro > Prata > Bronze)
+    # 1. Quadro de medalhas de edições (Ouro > Prata > Bronze)
     ranking_medalhas = list(
         Medal.objects
         .filter(edicao_campeonato__campeonato=campeonato)
@@ -162,16 +162,87 @@ def verCampeonato(request: HttpRequest, campeonato_slug: str) -> HttpResponse:
         .order_by("-ouro", "-prata", "-bronze", "usuario__username")
     )
 
-    # 2. Palpites mais comuns em todas as edições do campeonato
-    palpites_comuns = list(
-        Palpite_Partida.objects
-        .filter(partida__Rodada__edicao_campeonato__campeonato=campeonato)
-        .values("golsMandante", "golsVisitante")
-        .annotate(total=Count("id"))
-        .order_by("-total")[:5]
+    # 2. Estatísticas gerais acumuladas (uma única query em PontuacaoRodada)
+    stats_agregadas = list(
+        PontuacaoRodada.objects
+        .filter(
+            rodada__edicao_campeonato__campeonato=campeonato,
+            rodada__terminou=True,
+        )
+        .values("usuario_id", "usuario__username")
+        .annotate(
+            total_pontos=Sum("pontos"),
+            total_dif_gols=Sum("dif_gols"),
+            total_cravadas=Sum("cravadas"),
+            total_zeradas=Sum("zeradas"),
+            total_jogos=Sum("jogos_palpitados"),
+        )
     )
 
-    # 3. Melhores rodadas (usando a tabela auxiliar PontuacaoRodada)
+    for item in stats_agregadas:
+        jogos = item["total_jogos"] or 0
+        item["media_pontos"] = (item["total_pontos"] / jogos) if jogos > 0 else 0.0
+
+    # Ordenações em memória (poucos usuários — custo irrisório)
+    ranking_geral_pontos = sorted(
+        stats_agregadas,
+        key=lambda x: (-x["total_pontos"], x["total_dif_gols"], -x["total_cravadas"], x["usuario__username"]),
+    )
+    ranking_cravadas = sorted(
+        stats_agregadas,
+        key=lambda x: (-x["total_cravadas"], x["total_zeradas"], -x["total_pontos"], x["usuario__username"]),
+    )
+    ranking_media_pontos = sorted(
+        [x for x in stats_agregadas if x["total_jogos"] > 0],
+        key=lambda x: (-x["media_pontos"], -x["total_jogos"], x["usuario__username"]),
+    )
+
+    # 3. Medalhas de rodadas acumuladas no campeonato
+    ranking_medalhas_rodada = list(
+        MedalhaRodada.objects
+        .filter(rodada__edicao_campeonato__campeonato=campeonato)
+        .values("usuario_id", "usuario__username")
+        .annotate(
+            ouro=Count("id", filter=Q(nivel=MedalhaRodada.OURO)),
+            prata=Count("id", filter=Q(nivel=MedalhaRodada.PRATA)),
+            bronze=Count("id", filter=Q(nivel=MedalhaRodada.BRONZE)),
+            total=Count("id"),
+        )
+        .order_by("-ouro", "-prata", "-bronze", "usuario__username")
+    )
+
+    # 4. Palpites mais comuns (com %)
+    palpites_qs = Palpite_Partida.objects.filter(
+        partida__Rodada__edicao_campeonato__campeonato=campeonato
+    )
+    total_palpites = palpites_qs.count()
+    palpites_comuns = list(
+        palpites_qs
+        .values("golsMandante", "golsVisitante")
+        .annotate(total=Count("id"))
+        .order_by("-total")
+    )
+    for item in palpites_comuns:
+        item["percentual"] = (item["total"] / total_palpites * 100) if total_palpites else 0.0
+
+    # 5. Resultados reais mais comuns (com %)
+    partidas_finalizadas_qs = (
+        Partida.objects
+        .filter(Rodada__edicao_campeonato__campeonato=campeonato)
+        .exclude(golsMandante=-1)
+        .exclude(golsVisitante=-1)
+    )
+    total_partidas = partidas_finalizadas_qs.count()
+    resultados_comuns = list(
+        partidas_finalizadas_qs
+        .values("golsMandante", "golsVisitante")
+        .annotate(total=Count("id"))
+        .order_by("-total")
+    )
+    for item in resultados_comuns:
+        item["percentual"] = (item["total"] / total_partidas * 100) if total_partidas else 0.0
+
+    # 6. Melhores rodadas históricas
     base_rodadas = (
         PontuacaoRodada.objects
         .filter(
@@ -183,7 +254,7 @@ def verCampeonato(request: HttpRequest, campeonato_slug: str) -> HttpResponse:
     )
 
     melhores_rodadas_pontos = list(
-        base_rodadas.order_by("-pontos", "dif_gols", "-cravadas")[:5]
+        base_rodadas.order_by("-pontos", "dif_gols", "-cravadas")[:20]
     )
 
     melhores_rodadas_media = []
@@ -191,12 +262,11 @@ def verCampeonato(request: HttpRequest, campeonato_slug: str) -> HttpResponse:
         melhores_rodadas_media = list(
             base_rodadas
             .filter(jogos_palpitados__gte=MIN_JOGOS_MEDIA_MATA_MATA)
-            .order_by("-media_pontos", "-jogos_palpitados", "dif_gols")[:5]
+            .order_by("-media_pontos", "-jogos_palpitados", "dif_gols")[:20]
         )
-        # Fallback caso o campeonato não tenha nenhuma rodada com >= 4 jogos
         if not melhores_rodadas_media:
             melhores_rodadas_media = list(
-                base_rodadas.order_by("-media_pontos", "-jogos_palpitados", "dif_gols")[:5]
+                base_rodadas.order_by("-media_pontos", "-jogos_palpitados", "dif_gols")[:20]
             )
 
     return render(request, "futebol_manager/campeonato.html", {
@@ -204,7 +274,12 @@ def verCampeonato(request: HttpRequest, campeonato_slug: str) -> HttpResponse:
         "campeonato": campeonato,
         "edicoes": edicoes,
         "ranking_medalhas": ranking_medalhas,
+        "ranking_geral_pontos": ranking_geral_pontos,
+        "ranking_cravadas": ranking_cravadas,
+        "ranking_media_pontos": ranking_media_pontos,
+        "ranking_medalhas_rodada": ranking_medalhas_rodada,
         "palpites_comuns": palpites_comuns,
+        "resultados_comuns": resultados_comuns,
         "melhores_rodadas_pontos": melhores_rodadas_pontos,
         "melhores_rodadas_media": melhores_rodadas_media,
         "min_jogos_media": MIN_JOGOS_MEDIA_MATA_MATA,

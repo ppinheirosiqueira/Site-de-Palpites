@@ -130,6 +130,76 @@
   }
 }
 
+.coluna-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.seletor-stats {
+  width: auto;
+  min-width: max-content;
+  max-width: 100%;
+  flex-shrink: 0;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background-color: var(--bg);
+  color: var(--fc);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.seletor-stats:hover, .seletor-stats:focus {
+  border-color: var(--selecionado);
+  background-color: var(--hover);
+  outline: none;
+}
+
+.card-expansivel:not(.expandido) .tabela-expansivel tbody tr:nth-child(n+6) {
+  display: none;
+}
+
+.btn-expandir {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 10%;
+  margin-inline: auto;
+  margin-top: 0.6rem;
+  padding: 0.45rem 0;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 0.6rem 0.6rem;
+  background-color: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.btn-expandir[hidden] {
+  display: none;
+}
+.btn-expandir:hover {
+  background-color: var(--hover);
+}
+.btn-expandir:hover .triangulo {
+  opacity: 1;
+}
+.btn-expandir .triangulo {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--fc);
+  opacity: 0.7;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.card-expansivel.expandido .btn-expandir .triangulo {
+  transform: rotate(180deg);
+}
+
 .card-estatistica {
   border: 1px solid var(--border);
   border-radius: 1rem;
